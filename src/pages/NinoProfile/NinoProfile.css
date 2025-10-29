@@ -1,0 +1,649 @@
+/* NiñoProfile.css - Se mantiene igual que el original */
+:root {
+    --primary-purple: #8B5CF6;
+    --primary-light: #A78BFA;
+    --primary-dark: #7C3AED;
+    --happy-color: #F59E0B;
+    --sad-color: #3B82F6;
+    --bored-color: #10B981;
+    --excited-color: #EC4899;
+    --text-light: #6B7280;
+    --text-dark: #374151;
+    --bg-light: #f8fafc;
+    --border-light: #e2e8f0;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, 
+        #E9D5FF 0%, 
+        #DDD6FE 25%, 
+        #C4B5FD 50%, 
+        #A78BFA 75%, 
+        #8B5CF6 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: var(--text-dark);
+    overflow-x: hidden;
+}
+
+.child-profile-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Bolitas flotantes */
+.floating-bubbles {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.bubble {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    animation: floatBubble linear infinite;
+    backdrop-filter: blur(2px);
+}
+
+.bubble:nth-child(1) { width: 30px; height: 30px; top: 10%; left: 5%; animation-duration: 25s; animation-delay: 0s; }
+.bubble:nth-child(2) { width: 20px; height: 20px; top: 20%; left: 15%; animation-duration: 20s; animation-delay: 2s; }
+.bubble:nth-child(3) { width: 40px; height: 40px; top: 5%; left: 25%; animation-duration: 30s; animation-delay: 4s; }
+.bubble:nth-child(4) { width: 25px; height: 25px; top: 15%; left: 35%; animation-duration: 22s; animation-delay: 1s; }
+.bubble:nth-child(5) { width: 35px; height: 35px; top: 8%; left: 45%; animation-duration: 28s; animation-delay: 3s; }
+
+@keyframes floatBubble {
+    0% {
+        transform: translateY(100vh) translateX(0) rotate(0deg);
+        opacity: 0;
+    }
+    10% {
+        opacity: 0.7;
+    }
+    90% {
+        opacity: 0.7;
+    }
+    100% {
+        transform: translateY(-100px) translateX(100px) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+.child-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 2.5rem;
+    background: transparent;
+    position: relative;
+    z-index: 10;
+}
+
+.logo-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: white;
+    letter-spacing: -0.5px;
+    text-shadow: 0 2px 4px rgba(139, 95, 191, 0.3);
+}
+
+.btn-dashboard {
+    padding: 0.8rem 1.8rem;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+    text-decoration: none;
+    display: inline-block;
+    backdrop-filter: blur(10px);
+}
+
+.btn-dashboard:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
+}
+
+.child-content {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 1.5rem;
+    position: relative;
+    z-index: 1;
+}
+
+.child-card {
+    display: flex;
+    max-width: 1200px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+    box-shadow: 
+        0 20px 40px rgba(139, 95, 191, 0.15),
+        0 0 0 1px rgba(255, 255, 255, 0.3);
+    overflow: hidden;
+    min-height: 650px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+/* Columna izquierda - Perfil del niño */
+.profile-column {
+    flex: 1;
+    padding: 2.5rem;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 250, 252, 0.8) 100%);
+    border-right: 1px solid rgba(255, 255, 255, 0.5);
+    display: flex;
+    flex-direction: column;
+}
+
+.profile-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.avatar-container {
+    margin-bottom: 1.5rem;
+    position: relative;
+}
+
+.avatar-wrapper {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 4px solid white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--happy-color), var(--excited-color));
+    margin: 0 auto;
+    box-shadow: 0 8px 25px rgba(245, 158, 11, 0.3);
+    overflow: hidden;
+    position: relative;
+}
+
+.avatar-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+}
+
+.avatar-icon { 
+    font-size: 3.5rem; 
+    color: white;
+}
+
+.avatar-upload {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    background: white;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+    transition: all 0.3s ease;
+    color: var(--happy-color);
+}
+
+.avatar-upload:hover {
+    transform: scale(1.1);
+    background: var(--happy-color);
+    color: white;
+}
+
+.avatar-upload-input {
+    display: none;
+}
+
+.child-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--happy-color);
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+}
+
+.child-age {
+    color: var(--text-light);
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+    font-weight: 500;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(16, 185, 129, 0.1);
+    color: #10B981;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    background: #10B981;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Estadísticas de actividades */
+.activities-stats {
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 12px rgba(139, 95, 191, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(10px);
+}
+
+.section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--happy-color);
+    margin-bottom: 1.5rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 12px;
+    padding: 1.2rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(10px);
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(139, 95, 191, 0.1);
+    background: rgba(255, 255, 255, 0.8);
+}
+
+.stat-icon {
+    font-size: 2.2rem;
+    margin-bottom: 0.8rem;
+}
+
+.stat-number {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    font-weight: 500;
+}
+
+/* Colores específicos para cada estadística */
+.drawings-stat { color: var(--happy-color); }
+.emotions-stat { color: var(--excited-color); }
+.audios-stat { color: var(--bored-color); }
+.diaries-stat { color: var(--sad-color); }
+
+/* Progreso emocional */
+.emotional-progress {
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 12px rgba(139, 95, 191, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(10px);
+}
+
+.progress-item {
+    margin-bottom: 1.2rem;
+}
+
+.progress-header {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 0.8rem;
+}
+
+.emotion-icon {
+    font-size: 1.5rem;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.6);
+}
+
+.happy-icon { background: rgba(245, 158, 11, 0.1); color: var(--happy-color); }
+.sad-icon { background: rgba(59, 130, 246, 0.1); color: var(--sad-color); }
+.bored-icon { background: rgba(16, 185, 129, 0.1); color: var(--bored-color); }
+.excited-icon { background: rgba(236, 72, 153, 0.1); color: var(--excited-color); }
+
+.progress-label {
+    display: flex;
+    justify-content: space-between;
+    flex: 1;
+    font-weight: 600;
+    color: var(--text-dark);
+    font-size: 0.95rem;
+}
+
+.progress-bar {
+    height: 10px;
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.5s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.happy-progress { background: linear-gradient(90deg, var(--happy-color), #FBBF24); }
+.sad-progress { background: linear-gradient(90deg, var(--sad-color), #60A5FA); }
+.bored-progress { background: linear-gradient(90deg, var(--bored-color), #34D399); }
+.excited-progress { background: linear-gradient(90deg, var(--excited-color), #F472B6); }
+
+/* Columna derecha - Actividades recientes */
+.activities-column {
+    flex: 1.2;
+    padding: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    background: rgba(255, 255, 255, 0.9);
+}
+
+.activities-header {
+    margin-bottom: 2rem;
+}
+
+.activities-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    color: var(--happy-color);
+    font-weight: 700;
+    text-align: center;
+}
+
+.activities-subtitle {
+    text-align: center;
+    color: var(--text-light);
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+}
+
+/* MODIFICACIÓN: Altura limitada con scroll cuando sea necesario */
+.recent-activities {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    /* Altura máxima igual a la altura de la columna izquierda */
+    max-height: 450px;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+.recent-activities::-webkit-scrollbar {
+    width: 4px;
+}
+
+.recent-activities::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 2px;
+}
+
+.recent-activities::-webkit-scrollbar-thumb {
+    background: var(--happy-color);
+    border-radius: 2px;
+}
+
+.activity-card {
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 12px rgba(139, 95, 191, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+    animation: slideIn 0.5s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.activity-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(139, 95, 191, 0.12);
+}
+
+.activity-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.activity-icon {
+    font-size: 1.8rem;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+}
+
+.drawing-activity { background: rgba(245, 158, 11, 0.1); color: var(--happy-color); }
+.emotion-activity { background: rgba(236, 72, 153, 0.1); color: var(--excited-color); }
+.audio-activity { background: rgba(16, 185, 129, 0.1); color: var(--bored-color); }
+.diary-activity { background: rgba(59, 130, 246, 0.1); color: var(--sad-color); }
+
+.activity-info {
+    flex: 1;
+}
+
+.activity-title {
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 0.3rem;
+    font-size: 1rem;
+}
+
+.activity-date {
+    font-size: 0.75rem;
+    color: var(--text-light);
+}
+
+.activity-preview {
+    font-size: 0.85rem;
+    color: var(--text-dark);
+    line-height: 1.5;
+    margin-bottom: 1rem;
+}
+
+.activity-tags {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.activity-tag {
+    background: rgba(139, 95, 191, 0.1);
+    color: var(--primary-purple);
+    padding: 0.3rem 0.7rem;
+    border-radius: 15px;
+    font-size: 0.7rem;
+    font-weight: 500;
+}
+
+.empty-activities {
+    text-align: center;
+    color: var(--text-light);
+    padding: 3rem 2rem;
+    font-style: italic;
+}
+
+/* Notificación */
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: var(--bored-color);
+    color: white;
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    transform: translateX(150%);
+    transition: transform 0.3s ease;
+    z-index: 1000;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.notification.show {
+    transform: translateX(0);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .child-card {
+        flex-direction: column;
+        max-width: 600px;
+    }
+    
+    .profile-column {
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    
+    .recent-activities {
+        max-height: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .child-header {
+        padding: 1rem 1.5rem;
+    }
+    
+    .child-content {
+        padding: 1rem;
+    }
+    
+    .profile-column, .activities-column {
+        padding: 1.5rem;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .avatar-wrapper {
+        width: 120px;
+        height: 120px;
+    }
+    
+    .avatar-icon {
+        font-size: 3rem;
+    }
+    
+    .stat-number {
+        font-size: 1.6rem;
+    }
+    
+    .bubble:nth-child(n+10) {
+        display: none;
+    }
+
+    .loading-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    color: white;
+}
+
+.loading-spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid rgba(255, 255, 255, 0.3);
+    border-top: 4px solid white;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 20px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+}
