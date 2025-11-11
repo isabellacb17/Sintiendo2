@@ -1,16 +1,35 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import './Home.css';
-import ImagenHome from '../../assets/ImagenHome.png';
-import Logo from '../../assets/Logo.png';
-import Emoji from '../../assets/corazon.png';
-import Diario from '../../assets/diario.png';
-import Pincel from '../../assets/pincel.png';
 
-function Home() {
+const Home = () => {
+  const featuresSectionRef = useRef(null);
+
+  const scrollToFeatures = () => {
+    if (featuresSectionRef.current) {
+      featuresSectionRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const header = document.querySelector('.header-with-logo');
+      if (header) {
+        if (window.scrollY > 100) {
+          header.classList.add('scrolled');
+        } else {
+          header.classList.remove('scrolled');
+        }
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   return (
     <div className="home-container">
-      {/* Header con solo texto del logo (sin imagen) */}
+      {/* Header con solo texto del logo */}
       <header className="header-with-logo">
         <div className="logo-left">
           <Link to="/" style={{ textDecoration: 'none', color: 'inherit' }}>
@@ -18,25 +37,23 @@ function Home() {
           </Link>
         </div>
         <div className="auth-buttons-floating">
-          <Link to= "/login">
+          <Link to="/login">
             <button className="btn-login">Iniciar Sesión</button>
           </Link>
-          
-          <Link to="/registro">
+          <Link to="/register">
             <button className="btn-register">Registrarse</button>
           </Link>
         </div>
       </header>
 
-      {/* Hero Section Fullscreen */}
+      {/* Hero Section Fullscreen - TEXTO CENTRADO */}
       <section className="hero-fullscreen">
         <div className="hero-background">
           <img 
-            src={ImagenHome} 
+            src="https://images.pexels.com/photos/9049736/pexels-photo-9049736.jpeg" 
             alt="Niños expresando emociones" 
             className="hero-bg-image"
           />
-          <div className="hero-overlay"></div>
         </div>
         
         <div className="hero-content">
@@ -51,10 +68,10 @@ function Home() {
             </p>
             
             <div className="hero-cta">
-              <Link to="/registro">
+              <Link to="/register">
                 <button className="cta-primary">Comenzar el Viaje</button>
               </Link>
-              <button className="cta-secondary">Saber Más</button>
+              <button className="cta-secondary" onClick={scrollToFeatures}>Saber Más</button>
             </div>
           </div>
         </div>
@@ -65,8 +82,8 @@ function Home() {
         </div>
       </section>
 
-      {/* Features Section - 4 EN LÍNEA Y MÁS PEQUEÑOS */}
-      <section className="features-section">
+      {/* Features Section - ICONOS MORADOS CLAROS */}
+      <section className="features-section" ref={featuresSectionRef}>
         <div className="container">
           <div className="section-header">
             <h2>Un Espacio para Cada Emoción</h2>
@@ -74,50 +91,37 @@ function Home() {
           </div>
           
           <div className="features-grid">
-            {/* Característica 1: Emociones con Emojis */}
             <div className="feature-item">
               <div className="feature-icon-wrapper">
                 <div className="feature-icon-bg"></div>
-                <img src={Emoji} alt="Emojis de emociones" className="feature-icon" />
+                <div className="feature-icon">😊</div>
               </div>
               <h3>Expresión con Emojis</h3>
               <p>Los niños eligen emojis que representen cómo se sienten</p>
             </div>
             
-            {/* Característica 2: Diario Emocional */}
             <div className="feature-item">
               <div className="feature-icon-wrapper">
                 <div className="feature-icon-bg"></div>
-                <img src={Diario} alt="Diario emocional" className="feature-icon" />
+                <div className="feature-icon">📖</div>
               </div>
               <h3>Diario del Corazón</h3>
               <p>Espacio privado para escribir sentimientos y experiencias</p>
             </div>
             
-            {/* Característica 3: Dibujo Emocional */}
             <div className="feature-item">
               <div className="feature-icon-wrapper">
                 <div className="feature-icon-bg"></div>
-                <img src={Pincel} alt="Dibujo emocional" className="feature-icon" />
+                <div className="feature-icon">🎨</div>
               </div>
               <h3>Arte Emocional</h3>
               <p>Expresión creativa a través del dibujo de emociones</p>
             </div>
             
-            {/* Característica 4: Grabación de Audio */}
             <div className="feature-item">
               <div className="feature-icon-wrapper">
                 <div className="feature-icon-bg"></div>
-                <div className="feature-icon" style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '24px',
-                  fontWeight: 'bold',
-                  color: 'white'
-                }}>
-                  🎤
-                </div>
+                <div className="feature-icon">🎤</div>
               </div>
               <h3>Audios del Corazón</h3>
               <p>Grabación de audios para expresar emociones hablando</p>
@@ -126,7 +130,7 @@ function Home() {
         </div>
       </section>
 
-      {/* Nueva Sección: Cómo Funciona - DISEÑO MEJORADO */}
+      {/* How It Works - SIN CÍRCULOS DE FONDO */}
       <section className="how-it-works">
         <div className="container">
           <div className="section-header">
@@ -134,18 +138,10 @@ function Home() {
             <p>Un proceso mágico y divertido para descubrir y expresar emociones</p>
           </div>
           
-          {/* Elementos decorativos flotantes */}
-          <div className="floating-element emoji-1">😊</div>
-          <div className="floating-element emoji-2">🎨</div>
-          <div className="floating-element emoji-3">📝</div>
-          
           <div className="creative-steps">
-            {/* Paso 1 */}
             <div className="step-row">
               <div className="step-visual">
                 <div className="step-circle">1</div>
-                <div className="step-orb"></div>
-                <div className="step-orb"></div>
               </div>
               <div className="step-content">
                 <span className="step-icon">🎭</span>
@@ -159,13 +155,10 @@ function Home() {
                 </div>
               </div>
             </div>
-            
-            {/* Paso 2 */}
+        
             <div className="step-row">
               <div className="step-visual">
                 <div className="step-circle">2</div>
-                <div className="step-orb"></div>
-                <div className="step-orb"></div>
               </div>
               <div className="step-content">
                 <span className="step-icon">🎨</span>
@@ -180,12 +173,9 @@ function Home() {
               </div>
             </div>
             
-            {/* Paso 3 */}
             <div className="step-row">
               <div className="step-visual">
                 <div className="step-circle">3</div>
-                <div className="step-orb"></div>
-                <div className="step-orb"></div>
               </div>
               <div className="step-content">
                 <span className="step-icon">📚</span>
@@ -199,13 +189,10 @@ function Home() {
                 </div>
               </div>
             </div>
-            
-            {/* Paso 4 */}
+        
             <div className="step-row">
               <div className="step-visual">
                 <div className="step-circle">4</div>
-                <div className="step-orb"></div>
-                <div className="step-orb"></div>
               </div>
               <div className="step-content">
                 <span className="step-icon">🌟</span>
@@ -223,7 +210,6 @@ function Home() {
         </div>
       </section>
 
-      {/* Nueva Sección: Beneficios */}
       <section className="benefits-section">
         <div className="container">
           <div className="section-header">
@@ -259,31 +245,30 @@ function Home() {
         </div>
       </section>
 
-      {/* Nueva Sección: Testimonios */}
       <section className="testimonials-section">
         <div className="container">
           <div className="section-header">
-            <h2>Lo que Dicen las Familias</h2>
-            <p>Experiencias reales de quienes usan SINTIENDO</p>
+            <h2>Lo que Dicen los Profesionales</h2>
+            <p>Experiencias reales de psicólogos que usan SINTIENDO</p>
           </div>
           
           <div className="testimonials-grid">
             <div className="testimonial-item">
               <p className="testimonial-content">
-                "Mi hija de 7 años ahora puede explicarme cómo se siente sin frustrarse. SINTIENDO le dio las herramientas para expresar sus emociones."
+                "SINTIENDO ha transformado mis sesiones de terapia infantil. Los niños se conectan fácilmente con las herramientas y expresan emociones que antes les costaba comunicar."
               </p>
               <div className="testimonial-author">
                 <div className="author-avatar">M</div>
                 <div className="author-info">
                   <h4>María González</h4>
-                  <p>Madre de Sofia, 7 años</p>
+                  <p>Psicóloga Educacional</p>
                 </div>
               </div>
             </div>
             
             <div className="testimonial-item">
               <p className="testimonial-content">
-                "Como psicóloga infantil, recomiendo SINTIENDO a mis pacientes. Es una herramienta excelente para el desarrollo emocional."
+                "Como psicóloga infantil, recomiendo SINTIENDO a mis colegas. Es una herramienta excelente para el desarrollo emocional en el contexto escolar."
               </p>
               <div className="testimonial-author">
                 <div className="author-avatar">C</div>
@@ -296,13 +281,13 @@ function Home() {
             
             <div className="testimonial-item">
               <p className="testimonial-content">
-                "Mi hijo con autismo encontró en SINTIENDO una forma de comunicar lo que siente cuando las palabras no son suficientes."
+                "Implementé SINTIENDO en mi colegio y los resultados son extraordinarios. Los estudiantes con dificultades emocionales han mostrado mejoras significativas."
               </p>
               <div className="testimonial-author">
                 <div className="author-avatar">A</div>
                 <div className="author-info">
                   <h4>Ana Martínez</h4>
-                  <p>Madre de Diego, 8 años</p>
+                  <p>Orientadora Escolar</p>
                 </div>
               </div>
             </div>
@@ -310,78 +295,77 @@ function Home() {
         </div>
       </section>
 
-      {/* Nueva Sección: Para Padres */}
-      <section className="for-parents">
+      {/* For Psychologists - IMAGEN MÁS GRANDE Y ALTA */}
+      <section className="for-psychologists">
         <div className="container">
           <div className="section-header">
-            <h2>Para Padres y Educadores</h2>
-            <p>Herramientas que apoyan el desarrollo emocional</p>
+            <h2>Para Psicólogos y Educadores</h2>
+            <p>Herramientas que apoyan el desarrollo emocional en el ámbito escolar</p>
           </div>
           
-          <div className="parents-content">
-            <div className="parents-text">
-              <h3>Compañeros en el Viaje Emocional</h3>
+          <div className="psychologists-content">
+            <div className="psychologists-text">
+              <h3>Aliados en el Viaje Emocional</h3>
               <p>
                 SINTIENDO no solo es para niños. Ofrecemos recursos y guías para que 
-                padres y educadores puedan acompañar el proceso de desarrollo emocional 
-                de manera informada y amorosa.
+                psicólogos y educadores puedan acompañar el proceso de desarrollo emocional 
+                de manera informada y efectiva.
               </p>
               
-              <div className="parents-features">
-                <div className="parent-feature">
+              <div className="psychologists-features">
+                <div className="psychologist-feature">
                   <div className="icon">📊</div>
                   <div>
                     <h4>Seguimiento del Progreso</h4>
-                    <p>Observa el desarrollo emocional de tu hijo a lo largo del tiempo</p>
+                    <p>Observa el desarrollo emocional de los estudiantes a lo largo del tiempo</p>
                   </div>
                 </div>
                 
-                <div className="parent-feature">
+                <div className="psychologist-feature">
                   <div className="icon">📚</div>
                   <div>
-                    <h4>Recursos Educativos</h4>
-                    <p>Guías y actividades para fortalecer la inteligencia emocional</p>
+                    <h4>Recursos Profesionales</h4>
+                    <p>Guías y actividades para fortalecer la inteligencia emocional en el aula</p>
                   </div>
                 </div>
                 
-                <div className="parent-feature">
+                <div className="psychologist-feature">
                   <div className="icon">🔒</div>
                   <div>
                     <h4>Espacio Seguro</h4>
-                    <p>Entorno privado y protegido para toda la familia</p>
+                    <p>Entorno privado y protegido para el trabajo emocional con estudiantes</p>
                   </div>
                 </div>
               </div>
             </div>
             
-            <div className="parents-visual">
-              <div className="visual-placeholder">
-                Panel de Control para Padres
-              </div>
+            <div className="psychologists-visual">
+              <img src="https://images.pexels.com/photos/8653717/pexels-photo-8653717.jpeg" alt="Psicóloga trabajando con niño" className="psychologists-image" />
             </div>
           </div>
         </div>
       </section>
 
-      {/* Final CTA */}
+      {/* Final CTA - FONDO BLANCO */}
       <section className="final-cta">
         <div className="container">
           <h2>¿Listo para comenzar esta aventura emocional?</h2>
-          <p>Únete a miles de familias que ya están transformando la manera de entender las emociones</p>
+          <p>Únete a cientos de profesionales que ya están transformando la manera de entender las emociones</p>
           <div className="final-cta-buttons">
-            <Link to="/registro">
+            <Link to="/register">
               <button className="final-cta-button primary">
-                <span>Registrarse Gratis</span>
+                <span>Registrarse</span>
               </button>
             </Link>
-            <button className="final-cta-button secondary">
-              <span>Iniciar Sesión</span>
-            </button>
+            <Link to="/login">
+              <button className="final-cta-button secondary">
+                <span>Iniciar Sesión</span>
+              </button>
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
       <footer className="main-footer">
         <div className="container">
           <div className="footer-content">
@@ -389,12 +373,12 @@ function Home() {
               <span>SINTIENDO</span>
             </div>
             <p>Diseñado con 💙 para el corazón de los niños</p>
-            <p>© 2024 SINTIENDO. Todos los derechos reservados.</p>
+            <p>© 2025 SINTIENDO. Todos los derechos reservados.</p>
           </div>
         </div>
       </footer>
     </div>
   );
-}
+};
 
 export default Home;

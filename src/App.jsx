@@ -1,131 +1,286 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import Home from './pages/Home/Home';
 import Login from './pages/Auth/Login';
 import Register from './pages/Auth/Register';
-import Home from './pages/Home/Home';
-import AdminProfile from './pages/AdminProfile/AdminProfile';
-import AdminProfilesN from './pages/KidsProfile/AdminProfilesN';
-import Reportes from './pages/Reports/reportes';
-import Estadisticas from './pages/Estadisticas/Estadisticas';
-import Historial from './pages/Historial/Historial'; // IMPORTAR EL COMPONENTE HISTORIAL
-import DiarioMagico from './pages/Diary/DiarioMagico';
-import ArteEmociones from './pages/Drawings/ArteEmociones';
-import MundoEmojis from './pages/Emojis/MundoEmojis';
-import EstudioGrabacion from './pages/Recordings/EstudioGrabacion';
 import IndexNino from './pages/IndexKids/IndexNino';
+import IndexAdulto from './pages/IndexAdmin/IndexAdmin';
 import NinoProfile from './pages/NinoProfile/NinoProfile';
-import AuthService from './services/AuthService';
-import './styles/App.css';
+import MundoEmojis from './pages/Emojis/MundoEmojis';
+import DiarioMagico from './pages/Diary/DiarioMagico';
+import Canta from './pages/Canta/Canta';
+import ArteEmociones from './pages/Drawings/ArteEmociones';
+import Memoria from './pages/Memoria/Memoria';
+import Sensorial from './pages/Sensorial/Sensorial';
+import AdminProfile from './pages/AdminProfile/AdminProfile';
 
-// Componente para rutas protegidas
-const ProtectedRoute = ({ children }) => {
-  const token = AuthService.getToken();
-  return token ? children : <Navigate to="/login" />;
+// Context para manejar el estado de autenticación globalmente
+export const AuthContext = React.createContext();
+
+// Función auxiliar para verificar autenticación
+export const getCurrentUser = () => {
+  try {
+    return JSON.parse(localStorage.getItem('currentUser') || '{}');
+  } catch (error) {
+    return {};
+  }
 };
 
-// Componente para rutas solo para adultos
-const AdminRoute = ({ children }) => {
-  const token = AuthService.getToken();
-  const user = AuthService.getUser();
+// Función para cerrar sesión
+export const logoutUser = () => {
+  localStorage.removeItem('currentUser');
+  localStorage.removeItem('rememberMe');
+  // Limpiar cualquier otro dato de sesión
+  sessionStorage.clear();
+  return true;
+};
+
+// Hook personalizado para autenticación
+export const useAuth = () => {
+  const [currentUser, setCurrentUser] = React.useState(getCurrentUser());
+
+  const login = (userData) => {
+    const userSession = {
+      ...userData,
+      isLoggedIn: true,
+      loginTime: new Date().toISOString()
+    };
+    localStorage.setItem('currentUser', JSON.stringify(userSession));
+    setCurrentUser(userSession);
+  };
+
+  const logout = () => {
+    logoutUser();
+    setCurrentUser({});
+  };
+
+  const isAuthenticated = () => {
+    return currentUser.isLoggedIn === true;
+  };
+
+  const hasRole = (role) => {
+    return currentUser.role === role;
+  };
+
+  return {
+    currentUser,
+    login,
+    logout,
+    isAuthenticated,
+    hasRole
+  };
+};
+
+// Componente de protección de rutas
+const ProtectedRoute = ({ children, requiredRole }) => {
+  const { isAuthenticated, hasRole, currentUser } = useAuth();
   
-  if (!token) {
-    return <Navigate to="/login" />;
+  if (!isAuthenticated()) {
+    return <Navigate to="/login" replace />;
   }
   
-  // Solo adultos pueden acceder
-  if (user && user.role === 'adulto') {
-    return children;
-  } else {
-    // Si no es adulto, redirigir al IndexNino
-    return <Navigate to="/index-nino" />;
+  if (requiredRole && !hasRole(requiredRole)) {
+    // Redirigir al dashboard correspondiente según el rol
+    if (hasRole('niño')) {
+      return <Navigate to="/index-nino" replace />;
+    } else if (hasRole('adulto')) {
+      return <Navigate to="/index-adulto" replace />;
+    }
+    return <Navigate to="/" replace />;
   }
+  
+  return children;
+};
+
+// Componente para rutas públicas (solo usuarios NO logueados)
+const PublicRoute = ({ children }) => {
+  const { isAuthenticated, hasRole } = useAuth();
+  
+  if (isAuthenticated()) {
+    // Redirigir según el rol del usuario
+    if (hasRole('niño')) {
+      return <Navigate to="/index-nino" replace />;
+    } else if (hasRole('adulto')) {
+      return <Navigate to="/index-adulto" replace />;
+    }
+    return <Navigate to="/" replace />;
+  }
+  
+  return children;
 };
 
 function App() {
+  const auth = useAuth();
+
   return (
-    <Router>
-      <div className="App">
-        <Routes>
-          {/* Rutas públicas */}
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/registro" element={<Register />} />
-          
-          {/* Rutas protegidas solo para adultos (administradores) */}
-          <Route path='/profile' element={
-            <AdminRoute>
-              <AdminProfile />
-            </AdminRoute>
-          } />
-          <Route path='/profilen' element={
-            <AdminRoute>
-              <AdminProfilesN />
-            </AdminRoute>
-          } />
-          <Route path='/reports' element={
-            <AdminRoute>
-              <Reportes />
-            </AdminRoute>
-          } />
-          <Route path='/stats' element={
-            <AdminRoute>
-              <Estadisticas />
-            </AdminRoute>
-          } />
-          <Route path='/historial' element={
-            <AdminRoute>
-              <Historial />
-            </AdminRoute>
-          } />
-          
-          {/* Rutas protegidas para niños/adolescentes */}
-          <Route path="/index-nino" element={
-            <ProtectedRoute>
-              <IndexNino />
-            </ProtectedRoute>
-          } />
-          
-          {/* RUTA CORREGIDA: Perfil del niño */}
-          <Route path="/perfil-nino" element={
-            <ProtectedRoute>
-              <NinoProfile />
-            </ProtectedRoute>
-          } />
-          
-          {/* Rutas de actividades protegidas para todos los usuarios autenticados */}
-          <Route path='/diary' element={
-            <ProtectedRoute>
-              <DiarioMagico />
-            </ProtectedRoute>
-          } />
-          <Route path='/recordings' element={
-            <ProtectedRoute>
-              <EstudioGrabacion />
-            </ProtectedRoute>
-          } />
-          <Route path='/drawings' element={
-            <ProtectedRoute>
-              <ArteEmociones />
-            </ProtectedRoute>
-          } />
-          <Route path='/emojis' element={
-            <ProtectedRoute>
-              <MundoEmojis />
-            </ProtectedRoute>
-          } />
-          
-          {/* Redirecciones para mantener compatibilidad */}
-          <Route path="/dashboard" element={
-            <ProtectedRoute>
-              <IndexNino />
-            </ProtectedRoute>
-          } />
-          
-          {/* Ruta por defecto para páginas no encontradas */}
-          <Route path="*" element={<Navigate to="/" />} />
-        </Routes>
-      </div>
-    </Router>
+    <AuthContext.Provider value={auth}>
+      <Router>
+        <div className="App">
+          <Routes>
+            {/* Ruta pública - Home */}
+            <Route path="/" element={<Home />} />
+            
+            {/* Rutas públicas - Auth (SOLO para usuarios NO logueados) */}
+            <Route 
+              path="/login" 
+              element={
+                <PublicRoute>
+                  <Login />
+                </PublicRoute>
+              } 
+            />
+            <Route 
+              path="/register" 
+              element={
+                <PublicRoute>
+                  <Register />
+                </PublicRoute>
+              } 
+            />
+            
+            {/* Rutas protegidas para niños */}
+            <Route 
+              path="/index-nino" 
+              element={
+                <ProtectedRoute requiredRole="niño">
+                  <IndexNino />
+                </ProtectedRoute>
+              } 
+            />
+            
+            <Route 
+              path="/nino-profile" 
+              element={
+                <ProtectedRoute requiredRole="niño">
+                  <NinoProfile />
+                </ProtectedRoute>
+              } 
+            />
+            
+            {/* Rutas para actividades (solo niños) */}
+            <Route 
+              path="/actividad/dibujo" 
+              element={
+                <ProtectedRoute requiredRole="niño">
+                  <ArteEmociones />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/actividad/diario" 
+              element={
+                <ProtectedRoute requiredRole="niño">
+                  <DiarioMagico />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/actividad/canto" 
+              element={
+                <ProtectedRoute requiredRole="niño">
+                  <Canta />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/actividad/memoria" 
+              element={
+                <ProtectedRoute requiredRole="niño">
+                  <Memoria />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/actividad/sensorial" 
+              element={
+                <ProtectedRoute requiredRole="niño">
+                  <Sensorial />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/actividad/emociones" 
+              element={
+                <ProtectedRoute requiredRole="niño">
+                  <MundoEmojis />
+                </ProtectedRoute>
+              } 
+            />
+            
+            {/* Rutas protegidas para adultos/psicólogos */}
+            <Route 
+              path="/index-adulto" 
+              element={
+                <ProtectedRoute requiredRole="adulto">
+                  <IndexAdulto />
+                </ProtectedRoute>
+              } 
+            />
+            
+            <Route 
+              path="/admin-profile" 
+              element={
+                <ProtectedRoute requiredRole="adulto">
+                  <AdminProfile />
+                </ProtectedRoute>
+              } 
+            />
+            
+            {/* Rutas adicionales para adultos */}
+            <Route 
+              path="/pacientes" 
+              element={
+                <ProtectedRoute requiredRole="adulto">
+                  <div className="page-container">
+                    <h1>Gestión de Pacientes</h1>
+                    <p>Página en desarrollo...</p>
+                  </div>
+                </ProtectedRoute>
+              } 
+            />
+            
+            <Route 
+              path="/reportes" 
+              element={
+                <ProtectedRoute requiredRole="adulto">
+                  <div className="page-container">
+                    <h1>Reportes y Análisis</h1>
+                    <p>Página en desarrollo...</p>
+                  </div>
+                </ProtectedRoute>
+              } 
+            />
+            
+            <Route 
+              path="/sesiones" 
+              element={
+                <ProtectedRoute requiredRole="adulto">
+                  <div className="page-container">
+                    <h1>Sesiones Programadas</h1>
+                    <p>Página en desarrollo...</p>
+                  </div>
+                </ProtectedRoute>
+              } 
+            />
+            
+            <Route 
+              path="/configuracion" 
+              element={
+                <ProtectedRoute requiredRole="adulto">
+                  <div className="page-container">
+                    <h1>Configuración</h1>
+                    <p>Página en desarrollo...</p>
+                  </div>
+                </ProtectedRoute>
+              } 
+            />
+            
+            {/* Ruta por defecto */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </div>
+      </Router>
+    </AuthContext.Provider>
   );
 }
 

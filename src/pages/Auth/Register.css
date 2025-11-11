@@ -1,25 +1,12 @@
-/* AGREGA ESTO AL INICIO DE Register.css */
 :root {
-    --primary-purple: #8B5CF6;
-    --primary-light: #A78BFA;
-    --primary-dark: #7C3AED;
-    --text-light: #6B7280;
-    --text-dark: #374151;
-    --success-green: #10B981;
-    --error-red: #EF4444;
-  }
-  
-  /* Luego tu CSS normal */
-  .register-container {
-      min-height: 100vh;
-      font-family: 'Inter', sans-serif;
-      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      overflow: hidden;
-  }
-
+  --primary-purple: #8B5CF6;
+  --primary-light: #A78BFA;
+  --primary-dark: #7C3AED;
+  --text-light: #6B7280;
+  --text-dark: #374151;
+  --success-green: #10B981;
+  --error-red: #EF4444;
+}
 
 .register-container {
   min-height: 100vh;
@@ -31,7 +18,6 @@
   overflow: hidden;
 }
 
-/* Fondos decorativos animados */
 .background-decoration {
   position: absolute;
   top: 0;
@@ -78,7 +64,6 @@
   50% { transform: translateY(-15px) rotate(180deg); }
 }
 
-/* Header elegante */
 .register-header {
   display: flex;
   justify-content: space-between;
@@ -150,7 +135,6 @@
   box-shadow: 0 6px 20px rgba(139, 95, 191, 0.3);
 }
 
-/* Contenido principal */
 .register-content {
   flex: 1;
   display: flex;
@@ -161,7 +145,6 @@
   z-index: 1;
 }
 
-/* Tarjeta principal premium - Más pequeña */
 .register-card {
   display: flex;
   max-width: 1000px;
@@ -177,7 +160,6 @@
   border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
-/* Columna de imagen mejorada */
 .image-column {
   flex: 1;
   position: relative;
@@ -290,7 +272,6 @@
   font-size: 1.1rem;
 }
 
-/* Columna del formulario mejorada */
 .form-column {
   flex: 1;
   display: flex;
@@ -321,7 +302,6 @@
   font-size: 0.9rem;
 }
 
-/* Formulario con inputs flotantes */
 .register-form {
   width: 100%;
 }
@@ -392,7 +372,6 @@
   transform: translateY(-50%) scale(1.1);
 }
 
-/* Selector de tipo de usuario mejorado */
 .select-label {
   display: block;
   margin-bottom: 0.7rem;
@@ -420,6 +399,7 @@
   transition: all 0.3s ease;
   font-family: 'Inter', sans-serif;
   font-size: 0.85rem;
+  color: var(--text-dark);
 }
 
 .user-type-btn:hover {
@@ -438,7 +418,6 @@
   font-size: 1.3rem;
 }
 
-/* Checkbox mejorado */
 .checkbox-container {
   display: flex;
   align-items: flex-start;
@@ -495,7 +474,6 @@
   text-decoration: underline;
 }
 
-/* Botón de envío premium */
 .submit-button {
   width: 100%;
   padding: 1rem;
@@ -516,6 +494,12 @@
   overflow: hidden;
 }
 
+.submit-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
 .submit-button::before {
   content: '';
   position: absolute;
@@ -527,29 +511,23 @@
   transition: left 0.5s;
 }
 
-.submit-button:hover::before {
+.submit-button:hover:not(:disabled)::before {
   left: 100%;
 }
 
-.submit-button:hover {
+.submit-button:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 10px 25px rgba(139, 95, 191, 0.35);
 }
 
-.submit-button:active {
+.submit-button:active:not(:disabled) {
   transform: translateY(-1px);
 }
 
-.btn-icon {
-  font-size: 1.1rem;
-  transition: transform 0.3s ease;
-}
-
-.submit-button:hover .btn-icon {
+.submit-button:hover:not(:disabled) .btn-icon {
   transform: translateX(4px);
 }
 
-/* Redirección a login */
 .login-redirect {
   text-align: center;
   margin-top: 1.2rem;
@@ -562,7 +540,6 @@
   font-size: 0.85rem;
 }
 
-/* Responsive */
 @media (max-width: 1024px) {
   .register-card {
     max-width: 850px;

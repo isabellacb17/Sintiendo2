@@ -19,7 +19,7 @@
 .mundo-emojis-container {
   min-height: 100vh;
   background: var(--background-soft);
-  font-family: 'Arial', sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 /* Header */
@@ -56,6 +56,7 @@
   font-weight: 600;
   transition: all 0.3s ease;
   box-shadow: var(--shadow-soft);
+  font-family: 'Inter', sans-serif;
 }
 
 .back-button:hover {
@@ -77,6 +78,7 @@
   background: linear-gradient(135deg, var(--primary-purple), var(--primary-light));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+  font-family: 'Playfair Display', serif;
 }
 
 .header-emoji {
@@ -91,6 +93,7 @@
   color: var(--accent-white);
   font-weight: 600;
   box-shadow: var(--shadow-soft);
+  font-family: 'Inter', sans-serif;
 }
 
 /* Contenedor principal */
@@ -100,7 +103,7 @@
   padding: 0 2rem;
 }
 
-/* Sección de Bienvenida */
+/* CORRECCIÓN: Sección de Bienvenida - CENTRADO COMPLETO */
 .welcome-section {
   padding: 3rem 0;
   text-align: center;
@@ -110,11 +113,19 @@
   max-width: 900px;
   box-shadow: var(--shadow-soft);
   border: 1px solid rgba(139, 92, 246, 0.1);
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .welcome-content {
   max-width: 800px;
   margin: 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
 .welcome-emoji {
@@ -128,6 +139,9 @@
   font-size: 2.5rem;
   margin-bottom: 1rem;
   font-weight: 700;
+  text-align: center;
+  width: 100%;
+  font-family: 'Playfair Display', serif;
 }
 
 .welcome-subtitle {
@@ -135,14 +149,21 @@
   font-size: 1.2rem;
   margin-bottom: 2.5rem;
   line-height: 1.6;
+  text-align: center;
+  max-width: 600px;
+  width: 100%;
+  font-family: 'Inter', sans-serif;
 }
 
+/* CORRECCIÓN: Instruction Cards - Centrado perfecto */
 .instruction-cards {
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 1.5rem;
   margin-top: 2.5rem;
   flex-wrap: wrap;
+  width: 100%;
 }
 
 .instruction-card {
@@ -156,6 +177,10 @@
   box-shadow: var(--shadow-soft);
   transition: transform 0.3s ease;
   border: 1px solid rgba(139, 92, 246, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
 .instruction-card:hover {
@@ -173,6 +198,8 @@
   font-weight: 600;
   margin: 0;
   font-size: 1rem;
+  text-align: center;
+  font-family: 'Inter', sans-serif;
 }
 
 /* Sección de Emociones */
@@ -190,6 +217,7 @@
   font-size: 2rem;
   margin-bottom: 1rem;
   font-weight: 700;
+  font-family: 'Playfair Display', serif;
 }
 
 .title-decoration {
@@ -260,6 +288,7 @@
   text-align: center;
   margin: 0;
   z-index: 1;
+  font-family: 'Inter', sans-serif;
 }
 
 .emocion-hover-effect-white {
@@ -299,6 +328,7 @@
   margin-bottom: 2.5rem;
   box-shadow: var(--shadow-soft);
   font-size: 0.9rem;
+  font-family: 'Inter', sans-serif;
 }
 
 .back-button-large:hover {
@@ -329,19 +359,22 @@
 
 .emotion-title {
   color: var(--text-dark);
+  text-align: center;
 }
 
 .emotion-title h2 {
   font-size: 2.2rem;
   margin: 0.5rem 0;
   font-weight: 700;
+  font-family: 'Playfair Display', serif;
 }
 
 .emotion-name {
   font-weight: 700;
+  font-family: 'Playfair Display', serif;
 }
 
-/* Tarjetas de información */
+/* CORRECCIÓN: Tarjetas de información con tipografías mejoradas */
 .resultado-content {
   display: grid;
   gap: 2.5rem;
@@ -368,18 +401,24 @@
   font-size: 1.8rem;
 }
 
+/* CORRECCIÓN: Tipografía para "Tu Mensaje Especial" */
 .card-header h3 {
   color: var(--text-dark);
   font-size: 1.5rem;
   margin: 0;
   font-weight: 700;
+  font-family: 'Playfair Display', serif;
+  letter-spacing: -0.01em;
 }
 
+/* CORRECCIÓN: Tipografía para el contenido del mensaje */
 .card-content p {
   color: var(--text-light);
   font-size: 1.1rem;
   line-height: 1.6;
   margin: 0;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
 }
 
 /* Actividades */
@@ -414,6 +453,7 @@
   justify-content: center;
   font-weight: 700;
   font-size: 1rem;
+  font-family: 'Inter', sans-serif;
 }
 
 .actividad-text {
@@ -421,6 +461,7 @@
   color: var(--text-dark);
   font-size: 1rem;
   font-weight: 600;
+  font-family: 'Inter', sans-serif;
 }
 
 .actividad-decoration {
@@ -448,6 +489,7 @@
   transition: all 0.3s ease;
   box-shadow: var(--shadow-soft);
   margin: 0 auto 1.2rem;
+  font-family: 'Inter', sans-serif;
 }
 
 .guardar-emocion-btn:hover {
@@ -463,6 +505,8 @@
   color: var(--text-light);
   font-size: 1rem;
   margin: 0;
+  text-align: center;
+  font-family: 'Inter', sans-serif;
 }
 
 /* Footer */
@@ -486,18 +530,21 @@
 
 .footer-brand {
   color: var(--text-dark);
+  text-align: left;
 }
 
 .footer-logo {
   font-size: 1.3rem;
   font-weight: 700;
   margin-bottom: 0.5rem;
+  font-family: 'Playfair Display', serif;
 }
 
 .footer-brand p {
   margin: 0;
   opacity: 0.8;
   font-size: 0.9rem;
+  font-family: 'Inter', sans-serif;
 }
 
 .footer-info {
@@ -506,10 +553,112 @@
   gap: 0.5rem;
   color: var(--text-light);
   font-size: 0.9rem;
+  font-family: 'Inter', sans-serif;
 }
 
 .footer-emoji {
   font-size: 1.1rem;
+}
+
+/* CORRECCIÓN: Estilos para el botón de limpiar todo */
+.limpiar-todo-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  width: 25px;
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin-left: 0.5rem;
+  font-size: 0.8rem;
+  transition: all 0.3s ease;
+  font-family: 'Inter', sans-serif;
+}
+
+.limpiar-todo-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.1);
+}
+
+/* CORRECCIÓN: Estilos para el historial de emociones */
+.historial-section {
+  padding: 2rem 0;
+}
+
+.historial-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.emocion-historial-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--accent-white);
+  border-radius: 15px;
+  box-shadow: var(--shadow-soft);
+  border: 1px solid rgba(139, 92, 246, 0.1);
+  transition: transform 0.3s ease;
+}
+
+.emocion-historial-card:hover {
+  transform: translateY(-3px);
+}
+
+.emocion-historial-emoji {
+  font-size: 2rem;
+}
+
+.emocion-historial-info {
+  flex: 1;
+}
+
+.emocion-historial-nombre {
+  font-weight: 600;
+  color: var(--text-dark);
+  font-size: 1rem;
+  font-family: 'Inter', sans-serif;
+}
+
+.emocion-historial-fecha {
+  font-size: 0.8rem;
+  color: var(--text-light);
+  font-family: 'Inter', sans-serif;
+}
+
+.eliminar-emocion-btn {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: 50%;
+  width: 25px;
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #ef4444;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  font-family: 'Inter', sans-serif;
+}
+
+.eliminar-emocion-btn:hover {
+  background: rgba(239, 68, 68, 0.2);
+  transform: scale(1.1);
+}
+
+.mas-emociones {
+  text-align: center;
+  color: var(--text-light);
+  font-style: italic;
+  margin-top: 1rem;
+  font-family: 'Inter', sans-serif;
 }
 
 /* Animaciones */
@@ -575,6 +724,26 @@
     flex-direction: column;
     text-align: center;
   }
+  
+  .footer-brand {
+    text-align: center;
+  }
+  
+  /* CORRECCIÓN: Ajustes responsive para mejor centrado */
+  .welcome-section {
+    margin: 1rem;
+    padding: 2rem 1rem;
+  }
+  
+  .instruction-cards {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .instruction-card {
+    max-width: 250px;
+    width: 100%;
+  }
 }
 
 @media (max-width: 480px) {
@@ -617,5 +786,17 @@
   .welcome-section {
     padding: 2rem 1rem;
     margin: 1rem;
+  }
+  
+  .historial-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .card-header h3 {
+    font-size: 1.3rem;
+  }
+  
+  .card-content p {
+    font-size: 1rem;
   }
 }

@@ -1,84 +1,142 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import './Login.css';
-import LoginImage from '../../assets/Login.jpeg';
-import AuthService from "../../services/AuthService"; 
 
-function Login() {
+const Login = () => {
   const [formData, setFormData] = useState({
     email: '',
-    password: '',
-    recordarme: false
+    password: ''
   });
+  const [recordarme, setRecordarme] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
+  
+  const imageUrl = 'https://images.pexels.com/photos/1741231/pexels-photo-1741231.jpeg';
+  const navigate = useNavigate();
 
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setFormData(prevState => ({
-      ...prevState,
-      [name]: type === 'checkbox' ? checked : value
+  const onInputChange = (field, event) => {
+    const value = event.target.value;
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
     }));
+    // Limpiar error cuando el usuario escriba
+    if (error) setError('');
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const onCheckboxChange = (event) => {
+    setRecordarme(event.target.checked);
+  };
 
-    const { ok, data, message } = await AuthService.loginUser({
-      email: formData.email,
-      password: formData.password
-    });
+  const onImageError = (event) => {
+    const fallback = 'https://images.pexels.com/photos/1741231/pexels-photo-1741231.jpeg';
+    if (event.target.src !== fallback) {
+      console.warn('🧩 Imagen no encontrada. Usando fallback.');
+      event.target.src = fallback;
+    }
+  };
 
-    if (!ok) {
-      alert(message); 
+  // Función mejorada para verificar credenciales
+  const verifyCredentials = (email, password) => {
+    try {
+      const users = JSON.parse(localStorage.getItem('registeredUsers') || '[]');
+      console.log('Usuarios registrados:', users);
+      
+      // Buscar usuario por email (case insensitive)
+      const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+      
+      if (!user) {
+        throw new Error('No existe una cuenta con este correo electrónico');
+      }
+      
+      // Verificar contraseña
+      if (user.password !== password) {
+        throw new Error('La contraseña es incorrecta');
+      }
+      
+      // Verificar que el usuario esté activo
+      if (user.isActive === false) {
+        throw new Error('Esta cuenta está desactivada');
+      }
+      
+      return user;
+    } catch (error) {
+      console.error('Error al verificar credenciales:', error);
+      throw error;
+    }
+  };
+
+  const onSubmit = async (event) => {
+    event.preventDefault();
+    console.log('[LOGIN] onSubmit() ejecutado');
+    console.log('[LOGIN] Datos:', formData);
+    
+    if (!formData.email || !formData.password) {
+      setError('Por favor, completa todos los campos');
       return;
     }
 
-    // Guarda token y TODO el usuario
-    AuthService.setToken(data.access_token);
-    AuthService.setUser(data);
+    setIsLoading(true);
+    setError('');
 
-    // VERIFICAR TIPO DE USUARIO Y REDIRIGIR
-    const user = AuthService.getUser();
-    
-    // Si el usuario es adulto, redirigir al perfil de administrador
-    if (user && user.role === 'adulto') {
-      window.location.href = "/profile";
-    } else {
-      // Si es niño/adolescente, redirigir al IndexNino
-      window.location.href = "/index-nino";
+    try {
+      console.log('[LOGIN] Verificando credenciales...');
+      
+      // Verificar credenciales en localStorage
+      const user = verifyCredentials(formData.email, formData.password);
+      
+      console.log('[LOGIN] Login exitoso - Usuario:', user);
+      
+      // Crear sesión de usuario
+      const userSession = {
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        role: user.role,
+        isLoggedIn: true,
+        loginTime: new Date().toISOString()
+      };
+      
+      // Guardar sesión en localStorage
+      localStorage.setItem('currentUser', JSON.stringify(userSession));
+      
+      if (recordarme) {
+        localStorage.setItem('rememberMe', 'true');
+      } else {
+        localStorage.removeItem('rememberMe');
+      }
+
+      const userRole = user.role.toLowerCase(); // Normalizar el rol a minúsculas
+      console.log('🎯 [LOGIN] Rol final para redirección:', userRole);
+
+      // Redirección basada en el rol con verificación más robusta
+      if (userRole === 'niño' || userRole === 'nino' || userRole === 'niño/adolescente') {
+        console.log('🔄 Redirigiendo a página de niño');
+        navigate('/index-nino');
+      } else if (userRole === 'adulto' || userRole === 'adult') {
+        console.log('🔄 Redirigiendo a página de adulto');
+        navigate('/index-adulto');
+      } else {
+        console.warn('⚠️ Rol no reconocido, redirigiendo a página por defecto');
+        navigate('/index-adulto');
+      }
+      
+    } catch (error) {
+      console.error('[LOGIN] Error:', error);
+      setError(error.message);
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  // Iconos SVG como componentes
-  const ChartIcon = () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M12 20V10M18 20V4M6 20v-4"/>
-    </svg>
-  );
-
-  const TargetIcon = () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <circle cx="12" cy="12" r="10"/>
-      <circle cx="12" cy="12" r="6"/>
-      <circle cx="12" cy="12" r="2"/>
-    </svg>
-  );
-
-  const GrowthIcon = () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-    </svg>
-  );
-
   return (
     <div className="login-container">
-      {/* Fondo decorativo */}
       <div className="background-decoration">
         <div className="decoration-circle circle-1"></div>
         <div className="decoration-circle circle-2"></div>
         <div className="decoration-circle circle-3"></div>
       </div>
 
-      {/* Header elegante */}
       <header className="login-header">
         <div className="logo-container">
           <Link to="/" className="logo-link">
@@ -86,7 +144,7 @@ function Login() {
           </Link>
         </div>
         <div className="header-actions">
-          <Link to="/registro">
+          <Link to="/register">
             <button className="btn-register-header">
               Crear Cuenta
             </button>
@@ -95,18 +153,13 @@ function Login() {
       </header>
 
       <div className="login-content">
-        {/* Tarjeta principal con diseño premium */}
         <div className="login-card">
-          {/* Columna de imagen con overlay elegante */}
           <div className="image-column">
             <div className="image-wrapper">
               <img 
-                src={LoginImage} 
-                alt="Persona meditando y reflexionando" 
-                className="login-image"
-                onError={(e) => {
-                  e.target.src = 'https://images.unsplash.com/photo-1491895200222-0f4d1d8e045f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80';
-                }}
+                src={imageUrl} 
+                onError={onImageError} 
+                alt="Persona meditando y reflexionando"
               />
               <div className="image-gradient-overlay"></div>
               <div className="image-content">
@@ -121,29 +174,22 @@ function Login() {
                 </p>
                 <div className="feature-list">
                   <div className="feature-item">
-                    <span className="feature-icon">
-                      <ChartIcon />
-                    </span>
-                    <span>Revisa tu progreso</span>
+                    <span className="feature-icon">📊</span>
+                    <span className="feature-text">Revisa tu progreso</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">
-                      <TargetIcon />
-                    </span>
-                    <span>Accede a tus metas</span>
+                    <span className="feature-icon">🎯</span>
+                    <span className="feature-text">Accede a tus metas</span>
                   </div>
                   <div className="feature-item">
-                    <span className="feature-icon">
-                      <GrowthIcon />
-                    </span>
-                    <span>Continúa tu crecimiento</span>
+                    <span className="feature-icon">📈</span>
+                    <span className="feature-text">Continúa tu crecimiento</span>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Columna del formulario con diseño refinado */}
           <div className="form-column">
             <div className="form-wrapper">
               <div className="form-header">
@@ -151,7 +197,23 @@ function Login() {
                 <p>Accede a tu cuenta personal</p>
               </div>
 
-              <form onSubmit={handleSubmit} className="login-form">
+              {/* Mostrar error */}
+              {error && (
+                <div className="error-message" style={{
+                  background: '#FEE2E2',
+                  color: '#DC2626',
+                  padding: '0.75rem',
+                  borderRadius: '8px',
+                  marginBottom: '1rem',
+                  fontSize: '0.9rem',
+                  textAlign: 'center',
+                  border: '1px solid #FECACA'
+                }}>
+                  {error}
+                </div>
+              )}
+
+              <form onSubmit={onSubmit} className="login-form">
                 <div className="form-group">
                   <div className="input-container">
                     <input
@@ -159,7 +221,7 @@ function Login() {
                       id="email"
                       name="email"
                       value={formData.email}
-                      onChange={handleChange}
+                      onChange={(e) => onInputChange('email', e)}
                       placeholder=" "
                       required
                     />
@@ -177,7 +239,7 @@ function Login() {
                       id="password"
                       name="password"
                       value={formData.password}
-                      onChange={handleChange}
+                      onChange={(e) => onInputChange('password', e)}
                       placeholder=" "
                       required
                     />
@@ -195,8 +257,8 @@ function Login() {
                         type="checkbox"
                         id="recordarme"
                         name="recordarme"
-                        checked={formData.recordarme}
-                        onChange={handleChange}
+                        checked={recordarme}
+                        onChange={onCheckboxChange}
                       />
                       <span className="checkmark"></span>
                       <span className="checkbox-text">
@@ -209,8 +271,14 @@ function Login() {
                   </Link>
                 </div>
 
-                <button type="submit" className="submit-button">
-                  <span className="btn-text">Iniciar Sesión</span>
+                <button 
+                  type="submit" 
+                  className="submit-button" 
+                  disabled={isLoading}
+                >
+                  <span className="btn-text">
+                    {isLoading ? 'Iniciando sesión...' : 'Iniciar Sesión'}
+                  </span>
                   <span className="btn-icon">🔑</span>
                 </button>
 
@@ -241,6 +309,6 @@ function Login() {
       </div>
     </div>
   );
-}
+};
 
 export default Login;

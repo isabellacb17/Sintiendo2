@@ -1,408 +1,557 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
 import './AdminProfile.css';
-import AuthService from '../../services/AuthService';
 
 const AdminProfile = () => {
-  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState('personal');
   const [isEditing, setIsEditing] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
   const [formData, setFormData] = useState({
-    nombre: '',
-    profesion: '',
-    email: '',
-    telefono: '',
-    biografia: ''
+    fullName: 'Dra. Elena Rodríguez',
+    email: 'e.rodriguez@psicocare.com',
+    phone: '+34 612 345 679',
+    specialty: 'Psicología Infantil y Adolescente',
+    license: 'PS-67890-MAD',
+    experience: '10 años',
+    bio: 'Especialista en terapia infantil y desarrollo emocional. Me apasiona ayudar a los niños y adolescentes a desarrollar herramientas emocionales para una vida plena. Enfoque en terapia cognitivo-conductual y juego terapéutico.',
+    location: 'Madrid, España',
+    consultation: 'Centro de Psicología Infantil Madrid',
+    approaches: 'Terapia Cognitivo-Conductual, Terapia de Juego, EMDR, Mindfulness Infantil, Terapia Familiar Sistémica'
   });
-  const [avatarImage, setAvatarImage] = useState(null);
-  const [notification, setNotification] = useState({ show: false, message: '' });
-  const fileInputRef = useRef(null);
 
-  // Cargar datos del usuario al montar el componente
-  useEffect(() => {
-    const user = AuthService.getUser();
-    
-    if (!user) {
-      // Si no hay usuario, redirigir al login
-      navigate('/login');
-      return;
-    }
-
-    // Cargar datos del usuario en el estado
-    setFormData({
-      nombre: user.username || user.nombre || 'Usuario',
-      profesion: user.profesion || 'psicologa',
-      email: user.email || '',
-      telefono: user.telefono || '',
-      biografia: user.biografia || 'Profesional especializado en el desarrollo emocional infantil.'
-    });
-
-    // Si el usuario tiene avatar, cargarlo
-    if (user.avatar) {
-      setAvatarImage(user.avatar);
-    }
-  }, [navigate]);
-
-  const handleEditToggle = () => {
-    if (isEditing) {
-      // Cancelar edición - restaurar valores actuales del usuario
-      const user = AuthService.getUser();
-      setFormData({
-        nombre: user.username || user.nombre || 'Usuario',
-        profesion: user.profesion || 'psicologa',
-        email: user.email || '',
-        telefono: user.telefono || '',
-        biografia: user.biografia || 'Profesional especializado en el desarrollo emocional infantil.'
-      });
-    }
-    setIsEditing(!isEditing);
-  };
-
-  const handleSave = async () => {
-    try {
-      // Aquí deberías hacer una llamada a tu API para actualizar el perfil
-      // Por ahora, actualizamos solo en el frontend
-      
-      const user = AuthService.getUser();
-      const updatedUser = {
-        ...user,
-        username: formData.nombre,
-        nombre: formData.nombre,
-        profesion: formData.profesion,
-        email: formData.email,
-        telefono: formData.telefono,
-        biografia: formData.biografia
-      };
-      
-      // Actualizar en sessionStorage
-      AuthService.setUser(updatedUser);
-      
-      setNotification({ show: true, message: '¡Cambios guardados exitosamente!' });
-      setTimeout(() => setNotification({ show: false, message: '' }), 3000);
-      setIsEditing(false);
-      
-    } catch (error) {
-      setNotification({ show: true, message: 'Error al guardar los cambios' });
-      setTimeout(() => setNotification({ show: false, message: '' }), 3000);
-    }
-  };
-
-  const handleAvatarChange = (event) => {
-    const file = event.target.files[0];
-    if (file) {
-      if (!file.type.startsWith('image/')) {
-        alert('Por favor, selecciona un archivo de imagen válido.');
-        return;
-      }
-      
-      if (file.size > 5 * 1024 * 1024) {
-        alert('La imagen es demasiado grande. Por favor, selecciona una imagen menor a 5MB.');
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const newAvatar = e.target.result;
-        setAvatarImage(newAvatar);
-        
-        // Actualizar avatar en el usuario
-        const user = AuthService.getUser();
-        const updatedUser = { ...user, avatar: newAvatar };
-        AuthService.setUser(updatedUser);
-        
-        setNotification({ show: true, message: '¡Avatar actualizado exitosamente!' });
-        setTimeout(() => setNotification({ show: false, message: '' }), 3000);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const handleInputChange = (field, value) => {
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
-      [field]: value
+      [name]: value
     }));
   };
 
-  const handleOptionClick = (option) => {
-    switch(option) {
-      case 'Estadísticas':
-        navigate('/stats');
-        break;
-      case 'Informes':
-        navigate('/reports');
-        break;
-      case 'Perfiles de Niños':
-        navigate('/profilen');
-        break;
-      case 'Configuración':
-        alert(`Has seleccionado: ${option}`);
-        break;
-      default:
-        alert(`Has seleccionado: ${option}`);
+  const handleSave = (e) => {
+    e.preventDefault();
+    setIsEditing(false);
+    console.log('Datos guardados:', formData);
+  };
+
+  const stats = [
+    { label: 'Pacientes Activos', value: '32', icon: '👥', color: '#8B5CF6' },
+    { label: 'Sesiones Semanales', value: '25', icon: '📊', color: '#4ECDC4' },
+    { label: 'Años Experiencia', value: '10', icon: '⭐', color: '#FFBE0B' },
+    { label: 'Evaluaciones Realizadas', value: '284', icon: '📝', color: '#45B7D1' }
+  ];
+
+  const achievements = [
+    {
+      icon: '🎓',
+      title: 'Máster en Psicología Clínica Infantil',
+      description: 'Universidad Complutense de Madrid - 2016'
+    },
+    {
+      icon: '⭐',
+      title: 'Certificación en Terapia EMDR',
+      description: 'Asociación EMDR España - 2019'
+    },
+    {
+      icon: '📚',
+      title: 'Especialista en Terapia de Juego',
+      description: 'Instituto de Terapia de Juego - 2018'
     }
-  };
+  ];
 
-  const handleLogout = () => {
-    AuthService.removeToken();
-    AuthService.removeUser();
-    navigate('/login');
-  };
-
-  // Obtener datos actuales del usuario para mostrar información dinámica
-  const user = AuthService.getUser();
-  const userRole = user?.role || 'adulto';
-  const userName = formData.nombre || user?.username || 'Usuario';
+  const specializations = [
+    {
+      icon: '🧒',
+      title: 'Ansiedad Infantil',
+      description: 'Tratamiento de ansiedad por separación, fobias y ansiedad generalizada'
+    },
+    {
+      icon: '🎭',
+      title: 'Regulación Emocional',
+      description: 'Manejo de emociones intensas y control de impulsos'
+    },
+    {
+      icon: '🤝',
+      title: 'Habilidades Sociales',
+      description: 'Desarrollo de competencias sociales y comunicación'
+    },
+    {
+      icon: '📖',
+      title: 'Dificultades de Aprendizaje',
+      description: 'Apoyo psicológico en TDAH y dislexia'
+    }
+  ];
 
   return (
-    <div className="admin-profile-container">
-      {/* Bolitas flotantes */}
-      <div className="floating-bubbles">
-        {[...Array(25)].map((_, i) => (
-          <div key={i} className="bubble"></div>
-        ))}
+    <div className="admin-profile">
+      {/* Fondo decorativo sutil */}
+      <div className="profile-background">
+        <div className="floating-shapes">
+          <div className="shape shape-1">🧠</div>
+          <div className="shape shape-2">💭</div>
+          <div className="shape shape-3">🌟</div>
+        </div>
       </div>
 
-      {/* Header */}
-      <header className="admin-header">
-        <div className="logo-text">SINTIENDO</div>
-        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-          <span style={{ color: 'white', fontSize: '0.9rem' }}>
-            Hola, {userName}
-          </span>
-          <button 
-            className="btn-dashboard"
-            onClick={handleLogout}
-            style={{ 
-              background: 'rgba(255, 255, 255, 0.2)',
-              border: '2px solid rgba(255, 255, 255, 0.3)'
-            }}
-          >
-            Cerrar Sesión
-          </button>
+      <div className="profile-container">
+        {/* Header */}
+        <div className="profile-header">
+          <div className="header-content">
+            <h1>Mi Perfil Profesional</h1>
+            <p>Gestiona tu información personal y profesional</p>
+            <div className="header-ornament"></div>
+          </div>
         </div>
-      </header>
 
-      {/* Contenido principal */}
-      <main className="admin-content">
-        <div className="admin-card">
-          {/* Columna izquierda - Perfil */}
-          <div className="profile-column">
-            <div className="profile-header">
-              <div className="avatar-container">
-                <div className="avatar-wrapper">
-                  {avatarImage ? (
-                    <img src={avatarImage} alt="Avatar" className="avatar-image" style={{ display: 'block' }} />
-                  ) : (
-                    <div className="avatar-icon">
-                      {userRole === 'adulto' ? '👩‍⚕️' : '👨‍⚕️'}
-                    </div>
-                  )}
-                </div>
-                <div 
-                  className="avatar-upload" 
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <span>📷</span>
-                  <input 
-                    type="file" 
-                    ref={fileInputRef}
-                    onChange={handleAvatarChange}
-                    className="avatar-upload-input" 
-                    accept="image/*" 
+        <div className="profile-content">
+          {/* Sidebar */}
+          <div className="profile-sidebar">
+            <div className="sidebar-content">
+              <div className="profile-avatar-section">
+                <div className="avatar-container">
+                  <img 
+                    src="https://images.pexels.com/photos/17984670/pexels-photo-17984670.jpeg" 
+                    alt="Dra. Elena Rodríguez"
+                    className="profile-avatar-img"
                   />
+                  <div className="avatar-status"></div>
+                  <div className="avatar-glow"></div>
+                </div>
+                <div className="profile-info">
+                  <h2>{formData.fullName}</h2>
+                  <p className="specialty">{formData.specialty}</p>
+                  <p className="location">📍 {formData.location}</p>
                 </div>
               </div>
-              <h1 className="admin-name">{userName}</h1>
-              <p className="admin-profession">
-                {formData.profesion === 'psicologa' ? 'Psicóloga Infantil' : 
-                 formData.profesion === 'psicologo' ? 'Psicólogo Infantil' :
-                 formData.profesion === 'terapeuta' ? 'Terapeuta' : 
-                 formData.profesion === 'educador' ? 'Educador' : 'Profesional'}
-              </p>
-              <div className="status-badge">
-                <div className="status-dot"></div>
-                En línea
-              </div>
-            </div>
 
-            {/* Estadísticas de niños */}
-            <div className="children-stats">
-              <h3 className="section-title">Mis Niños</h3>
-              <div className="total-children">
-                <div className="children-icon">👦👧</div>
-                <div className="children-number">0</div>
-                <div className="children-label">Niños activos</div>
+              {/* Stats Mejorados */}
+              <div className="profile-stats">
+                <h3 className="stats-title">Métricas Profesionales</h3>
+                <div className="stats-grid">
+                  {stats.map((stat, index) => (
+                    <div 
+                      key={index} 
+                      className="stat-card"
+                      style={{ '--card-color': stat.color }}
+                    >
+                      <div className="stat-header">
+                        <div className="stat-icon" style={{ backgroundColor: `${stat.color}20` }}>
+                          {stat.icon}
+                        </div>
+                        <div className="stat-content">
+                          <div className="stat-value" style={{ color: stat.color }}>
+                            {stat.value}
+                          </div>
+                          <div className="stat-label">{stat.label}</div>
+                        </div>
+                      </div>
+                      <div className="stat-glow"></div>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            {/* Actividades generales */}
-            <div className="activity-stats">
-              <h3 className="section-title">Actividad General</h3>
-              <div className="activity-grid">
-                <div className="activity-item">
-                  <div className="activity-icon">📊</div>
-                  <div className="activity-number">0</div>
-                  <div className="activity-label">Sesiones este mes</div>
-                </div>
-                <div className="activity-item">
-                  <div className="activity-icon">✅</div>
-                  <div className="activity-number">0%</div>
-                  <div className="activity-label">Progreso promedio</div>
-                </div>
-                <div className="activity-item">
-                  <div className="activity-icon">📋</div>
-                  <div className="activity-number">0</div>
-                  <div className="activity-label">Informes pendientes</div>
-                </div>
-              </div>
+              {/* Navigation */}
+              <nav className="profile-nav">
+                <button 
+                  className={`nav-item ${activeTab === 'personal' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('personal')}
+                >
+                  <span className="nav-icon">👤</span>
+                  <span className="nav-text">Información Personal</span>
+                  <div className="nav-indicator"></div>
+                </button>
+                <button 
+                  className={`nav-item ${activeTab === 'professional' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('professional')}
+                >
+                  <span className="nav-icon">💼</span>
+                  <span className="nav-text">Datos Profesionales</span>
+                  <div className="nav-indicator"></div>
+                </button>
+                <button 
+                  className={`nav-item ${activeTab === 'security' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('security')}
+                >
+                  <span className="nav-icon">🔒</span>
+                  <span className="nav-text">Seguridad</span>
+                  <div className="nav-indicator"></div>
+                </button>
+                <button 
+                  className={`nav-item ${activeTab === 'preferences' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('preferences')}
+                >
+                  <span className="nav-icon">⚙️</span>
+                  <span className="nav-text">Preferencias</span>
+                  <div className="nav-indicator"></div>
+                </button>
+              </nav>
             </div>
           </div>
 
-          {/* Columna derecha - Edición y opciones */}
-          <div className="edit-column">
-            <div className="edit-header">
-              <h2>Mi Perfil Profesional</h2>
+          {/* Main Content */}
+          <div className="profile-main">
+            <div className="main-header">
+              <div className="header-title">
+                <h2>
+                  {activeTab === 'personal' && '👤 Información Personal'}
+                  {activeTab === 'professional' && '💼 Datos Profesionales'}
+                  {activeTab === 'security' && '🔒 Configuración de Seguridad'}
+                  {activeTab === 'preferences' && '⚙️ Preferencias'}
+                </h2>
+                <p className="header-subtitle">
+                  {activeTab === 'personal' && 'Actualiza tu información personal y de contacto'}
+                  {activeTab === 'professional' && 'Gestiona tus credenciales profesionales'}
+                  {activeTab === 'security' && 'Configura la seguridad de tu cuenta'}
+                  {activeTab === 'preferences' && 'Personaliza tu experiencia'}
+                </p>
+              </div>
               <button 
-                className="edit-toggle-btn" 
-                onClick={handleEditToggle}
-                style={{
-                  background: isEditing ? '#ff6b6b' : 'transparent',
-                  borderColor: isEditing ? '#ff6b6b' : 'var(--primary-purple)',
-                  color: isEditing ? 'white' : 'var(--primary-purple)'
-                }}
+                className={`edit-btn ${isEditing ? 'editing' : ''}`}
+                onClick={() => setIsEditing(!isEditing)}
               >
-                {isEditing ? 'Cancelar' : 'Editar Perfil'}
+                {isEditing ? (
+                  <>
+                    <span className="btn-icon">✕</span>
+                    Cancelar
+                  </>
+                ) : (
+                  <>
+                    <span className="btn-icon">✏️</span>
+                    Editar Perfil
+                  </>
+                )}
               </button>
             </div>
 
-            <div className="profile-form">
-              {/* Información personal */}
-              <div className="form-section">
-                <div className="form-group">
-                  <label className="form-label" htmlFor="nombre">Nombre Completo</label>
-                  <input 
-                    type="text" 
-                    id="nombre" 
-                    className="form-input" 
-                    value={formData.nombre}
-                    onChange={(e) => handleInputChange('nombre', e.target.value)}
-                    disabled={!isEditing}
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label" htmlFor="profesion">Profesión</label>
-                  <select 
-                    id="profesion" 
-                    className="form-select" 
-                    value={formData.profesion}
-                    onChange={(e) => handleInputChange('profesion', e.target.value)}
-                    disabled={!isEditing}
-                  >
-                    <option value="psicologa">Psicóloga</option>
-                    <option value="psicologo">Psicólogo</option>
-                    <option value="terapeuta">Terapeuta</option>
-                    <option value="educador">Educador</option>
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label className="form-label" htmlFor="email">Email</label>
-                  <input 
-                    type="email" 
-                    id="email" 
-                    className="form-input" 
-                    value={formData.email}
-                    onChange={(e) => handleInputChange('email', e.target.value)}
-                    disabled={!isEditing}
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label" htmlFor="telefono">Teléfono</label>
-                  <input 
-                    type="tel" 
-                    id="telefono" 
-                    className="form-input" 
-                    value={formData.telefono}
-                    onChange={(e) => handleInputChange('telefono', e.target.value)}
-                    disabled={!isEditing}
-                  />
-                </div>
-              </div>
+            <form className="profile-form" onSubmit={handleSave}>
+              {activeTab === 'personal' && (
+                <div className="form-section">
+                  <div className="section-decorator">
+                    <div className="decorator-line"></div>
+                    <div className="decorator-dot"></div>
+                  </div>
+                  
+                  <div className="form-grid">
+                    <div className="form-group">
+                      <label className="form-label">
+                        <span className="label-icon">👤</span>
+                        Nombre Completo
+                      </label>
+                      <input 
+                        type="text" 
+                        name="fullName"
+                        value={formData.fullName}
+                        onChange={handleInputChange}
+                        className="form-input"
+                        disabled={!isEditing}
+                      />
+                    </div>
+                    
+                    <div className="form-group">
+                      <label className="form-label">
+                        <span className="label-icon">📧</span>
+                        Email
+                      </label>
+                      <input 
+                        type="email" 
+                        name="email"
+                        value={formData.email}
+                        onChange={handleInputChange}
+                        className="form-input"
+                        disabled={!isEditing}
+                      />
+                    </div>
+                    
+                    <div className="form-group">
+                      <label className="form-label">
+                        <span className="label-icon">📱</span>
+                        Teléfono
+                      </label>
+                      <input 
+                        type="tel" 
+                        name="phone"
+                        value={formData.phone}
+                        onChange={handleInputChange}
+                        className="form-input"
+                        disabled={!isEditing}
+                      />
+                    </div>
+                    
+                    <div className="form-group">
+                      <label className="form-label">
+                        <span className="label-icon">📍</span>
+                        Ubicación
+                      </label>
+                      <input 
+                        type="text" 
+                        name="location"
+                        value={formData.location}
+                        onChange={handleInputChange}
+                        className="form-input"
+                        disabled={!isEditing}
+                      />
+                    </div>
+                  </div>
 
-              {/* Biografía */}
-              <div className="biografia-container">
-                <h3 className="form-label">Biografía Profesional</h3>
-                <div className="biografia-content">
-                  {isEditing ? (
+                  <div className="form-group full-width">
+                    <label className="form-label">
+                      <span className="label-icon">📝</span>
+                      Biografía Profesional
+                    </label>
                     <textarea 
+                      name="bio"
+                      value={formData.bio}
+                      onChange={handleInputChange}
                       className="form-textarea"
-                      value={formData.biografia}
-                      onChange={(e) => handleInputChange('biografia', e.target.value)}
-                      placeholder="Describe tu experiencia profesional..."
+                      disabled={!isEditing}
+                      rows="4"
+                      placeholder="Comparte tu experiencia y especialidades..."
                     />
-                  ) : (
-                    <>
-                      <div className={`biografia-text ${isExpanded ? 'expanded' : ''}`}>
-                        {formData.biografia}
-                      </div>
-                      {formData.biografia.length > 150 && (
-                        <button 
-                          type="button" 
-                          className="read-more-btn" 
-                          onClick={() => setIsExpanded(!isExpanded)}
-                        >
-                          <span>{isExpanded ? 'Leer menos' : 'Leer más'}</span>
-                          <span>{isExpanded ? '▲' : '▼'}</span>
-                        </button>
-                      )}
-                    </>
-                  )}
+                  </div>
                 </div>
-              </div>
+              )}
 
-              {/* Botones de acción */}
+              {activeTab === 'professional' && (
+                <div className="form-section">
+                  <div className="section-decorator">
+                    <div className="decorator-line"></div>
+                    <div className="decorator-dot"></div>
+                  </div>
+                  
+                  <div className="form-grid">
+                    <div className="form-group">
+                      <label className="form-label">
+                        <span className="label-icon">🎓</span>
+                        Especialidad
+                      </label>
+                      <input 
+                        type="text" 
+                        name="specialty"
+                        value={formData.specialty}
+                        onChange={handleInputChange}
+                        className="form-input"
+                        disabled={!isEditing}
+                      />
+                    </div>
+                    
+                    <div className="form-group">
+                      <label className="form-label">
+                        <span className="label-icon">📄</span>
+                        Nº Colegiado
+                      </label>
+                      <input 
+                        type="text" 
+                        name="license"
+                        value={formData.license}
+                        onChange={handleInputChange}
+                        className="form-input"
+                        disabled={!isEditing}
+                      />
+                    </div>
+                    
+                    <div className="form-group">
+                      <label className="form-label">
+                        <span className="label-icon">⏳</span>
+                        Experiencia
+                      </label>
+                      <input 
+                        type="text" 
+                        name="experience"
+                        value={formData.experience}
+                        onChange={handleInputChange}
+                        className="form-input"
+                        disabled={!isEditing}
+                      />
+                    </div>
+
+                    <div className="form-group">
+                      <label className="form-label">
+                        <span className="label-icon">🏢</span>
+                        Consulta
+                      </label>
+                      <input 
+                        type="text" 
+                        name="consultation"
+                        value={formData.consultation}
+                        onChange={handleInputChange}
+                        className="form-input"
+                        disabled={!isEditing}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="form-group full-width">
+                    <label className="form-label">
+                      <span className="label-icon">🔬</span>
+                      Enfoques Terapéuticos
+                    </label>
+                    <textarea 
+                      name="approaches"
+                      value={formData.approaches}
+                      onChange={handleInputChange}
+                      className="form-textarea"
+                      disabled={!isEditing}
+                      rows="3"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'security' && (
+                <div className="form-section">
+                  <div className="section-decorator">
+                    <div className="decorator-line"></div>
+                    <div className="decorator-dot"></div>
+                  </div>
+                  
+                  <div className="security-info">
+                    <div className="security-card">
+                      <div className="security-icon">🔐</div>
+                      <div className="security-content">
+                        <h4>Contraseña</h4>
+                        <p>Última actualización: hace 3 meses</p>
+                        <button className="security-btn">Cambiar Contraseña</button>
+                      </div>
+                    </div>
+                    
+                    <div className="security-card">
+                      <div className="security-icon">📧</div>
+                      <div className="security-content">
+                        <h4>Verificación en Dos Pasos</h4>
+                        <p>Protección adicional para tu cuenta</p>
+                        <button className="security-btn">Activar 2FA</button>
+                      </div>
+                    </div>
+                    
+                    <div className="security-card">
+                      <div className="security-icon">📱</div>
+                      <div className="security-content">
+                        <h4>Dispositivos Conectados</h4>
+                        <p>2 dispositivos activos</p>
+                        <button className="security-btn">Gestionar</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'preferences' && (
+                <div className="form-section">
+                  <div className="section-decorator">
+                    <div className="decorator-line"></div>
+                    <div className="decorator-dot"></div>
+                  </div>
+                  
+                  <div className="preferences-grid">
+                    <div className="preference-group">
+                      <label className="preference-label">
+                        <span className="preference-icon">🔔</span>
+                        Notificaciones
+                      </label>
+                      <div className="preference-options">
+                        <label className="preference-option">
+                          <input type="checkbox" defaultChecked />
+                          <span className="checkmark"></span>
+                          Recordatorios de sesiones
+                        </label>
+                        <label className="preference-option">
+                          <input type="checkbox" defaultChecked />
+                          <span className="checkmark"></span>
+                          Nuevos mensajes
+                        </label>
+                        <label className="preference-option">
+                          <input type="checkbox" />
+                          <span className="checkmark"></span>
+                          Actualizaciones del sistema
+                        </label>
+                      </div>
+                    </div>
+                    
+                    <div className="preference-group">
+                      <label className="preference-label">
+                        <span className="preference-icon">🎨</span>
+                        Tema de la aplicación
+                      </label>
+                      <div className="theme-options">
+                        <button className="theme-option active">Claro</button>
+                        <button className="theme-option">Oscuro</button>
+                        <button className="theme-option">Automático</button>
+                      </div>
+                    </div>
+                    
+                    <div className="preference-group">
+                      <label className="preference-label">
+                        <span className="preference-icon">🌐</span>
+                        Idioma
+                      </label>
+                      <select className="language-select">
+                        <option>Español</option>
+                        <option>English</option>
+                        <option>Français</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {isEditing && (
-                <div className="save-actions">
-                  <button type="button" className="save-btn" onClick={handleSave}>
-                    💾 Guardar Cambios
+                <div className="form-actions">
+                  <button 
+                    type="button" 
+                    className="btn-secondary"
+                    onClick={() => setIsEditing(false)}
+                  >
+                    <span className="btn-icon">↶</span>
+                    Descartar
+                  </button>
+                  <button type="submit" className="btn-primary">
+                    <span className="btn-icon">💾</span>
+                    Guardar Cambios
                   </button>
                 </div>
               )}
-            </div>
+            </form>
 
-            {/* Opciones del administrador */}
-            <div className="admin-options">
-              {['Estadísticas', 'Informes', 'Perfiles de Niños', 'Configuración'].map((option, index) => (
-                <div 
-                  key={option}
-                  className="option-card"
-                  onClick={() => handleOptionClick(option)}
-                >
-                  <div className="option-icon">
-                    {['📊', '📋', '👦👧', '⚙️'][index]}
-                  </div>
-                  <div className="option-title">{option}</div>
-                  <div className="option-desc">
-                    {[
-                      'Ver estadísticas emocionales de los niños',
-                      'Generar y gestionar informes psicológicos',
-                      'Administrar perfiles de los niños',
-                      'Ajustes del sistema'
-                    ][index]}
-                  </div>
+            {!isEditing && activeTab === 'personal' && (
+              <div className="profile-achievements">
+                <div className="achievements-header">
+                  <h3>🏆 Logros Profesionales</h3>
+                  <div className="achievements-ornament"></div>
                 </div>
-              ))}
-            </div>
+                <div className="achievements-grid">
+                  {achievements.map((achievement, index) => (
+                    <div key={index} className="achievement-card">
+                      <div className="achievement-icon">{achievement.icon}</div>
+                      <div className="achievement-content">
+                        <h4>{achievement.title}</h4>
+                        <p>{achievement.description}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {!isEditing && activeTab === 'professional' && (
+              <div className="profile-specializations">
+                <div className="specializations-header">
+                  <h3>🎯 Especializaciones</h3>
+                  <div className="specializations-ornament"></div>
+                </div>
+                <div className="specializations-grid">
+                  {specializations.map((specialization, index) => (
+                    <div key={index} className="specialization-card">
+                      <div className="specialization-icon">{specialization.icon}</div>
+                      <div className="specialization-content">
+                        <h4>{specialization.title}</h4>
+                        <p>{specialization.description}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
-      </main>
-
-      {/* Notificación */}
-      {notification.show && (
-        <div className="notification show">
-          {notification.message}
-        </div>
-      )}
+      </div>
     </div>
   );
 };

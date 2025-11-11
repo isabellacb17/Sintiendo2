@@ -1,436 +1,289 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './NinoProfile.css';
-import AuthService from '../../services/AuthService';
 
 const NinoProfile = () => {
-    const [childData, setChildData] = useState({
-        profile: null,
-        stats: {
-            drawings: 0,
-            emotions: 0,
-            audios: 0,
-            diaries: 0
-        },
-        emotions: {
-            happy: 0,
-            sad: 0,
-            bored: 0,
-            excited: 0
-        },
-        activities: []
-    });
-    
-    const [avatar, setAvatar] = useState(null);
-    const [notification, setNotification] = useState({ show: false, message: '' });
-    const [loading, setLoading] = useState(true);
-    const avatarInputRef = useRef(null);
-    const navigate = useNavigate();
+  const navigate = useNavigate();
+  const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+  
+  const [profileData, setProfileData] = useState({
+    name: currentUser.username || 'Pequeño Explorador',
+    age: '8 años',
+    mood: '😊 Feliz',
+    favoriteColor: '#8B5CF6',
+    favoriteActivity: 'Dibujar y Pintar',
+    memberSince: 'Enero 2024',
+    level: 'Explorador Nivel 5'
+  });
 
-    // Mostrar notificación
-    const showNotification = (message) => {
-        setNotification({ show: true, message });
-        setTimeout(() => {
-            setNotification({ show: false, message: '' });
-        }, 3000);
-    };
+  const [stats] = useState({
+    activitiesCompleted: 24,
+    streakDays: 12,
+    achievements: 8,
+    drawingsCreated: 15,
+    journalEntries: 9,
+    audioRecordings: 6
+  });
 
-    // Función para obtener datos del perfil (usando datos del usuario logueado)
-    const getChildProfile = async () => {
-        const user = AuthService.getUser();
-        console.log('Usuario desde AuthService:', user); // Para debug
-        
-        if (!user) {
-            navigate('/login');
-            return null;
-        }
+  const [achievements] = useState([
+    { id: 1, name: 'Artista Junior', icon: '🎨', description: 'Completó 10 dibujos', unlocked: true },
+    { id: 2, name: 'Escritor Creativo', icon: '✍️', description: '5 entradas en diario', unlocked: true },
+    { id: 3, name: 'Locutor Estrella', icon: '🎤', description: '3 grabaciones de audio', unlocked: true },
+    { id: 4, name: 'Explorador Valiente', icon: '🌟', description: '7 días consecutivos', unlocked: true },
+    { id: 5, name: 'Maestro de Emociones', icon: '😊', description: 'Reconoció 10 emociones', unlocked: false },
+    { id: 6, name: 'Super Amigo', icon: '🤝', description: 'Compartió 5 creaciones', unlocked: false }
+  ]);
 
-        return {
-            name: user.name || user.username || 'Usuario',
-            age: user.age || 'No especificado',
-            avatar: user.avatar || null,
-            emotionalProgress: user.emotionalProgress || {
-                happy: 0,
-                sad: 0,
-                bored: 0,
-                excited: 0
-            }
-        };
-    };
+  const handleBackToDashboard = () => {
+    navigate('/index-nino');
+  };
 
-    // Función para obtener estadísticas (simulada por ahora)
-    const getChildStats = async () => {
-        // Datos de ejemplo que podrían venir de actividades reales
-        return {
-            drawings: 0,
-            emotions: 0,
-            audios: 0,
-            diaries: 0
-        };
-    };
+  const handleLogout = () => {
+    localStorage.removeItem('currentUser');
+    navigate('/login');
+  };
 
-    // Función para obtener actividades (simulada por ahora)
-    const getChildActivities = async () => {
-        // Array vacío para empezar - se llenará con actividades reales
-        return [];
-    };
+  return (
+    <div className="nino-profile-container">
+      {/* Fondo decorativo */}
+      <div className="background-art">
+        <div className="floating-orb orb-1"></div>
+        <div className="floating-orb orb-2"></div>
+        <div className="floating-orb orb-3"></div>
+        <div className="floating-emoji emoji-1">🎨</div>
+        <div className="floating-emoji emoji-2">📖</div>
+        <div className="floating-emoji emoji-3">🌟</div>
+      </div>
 
-    // Cargar datos del niño
-    const loadChildData = async () => {
-        try {
-            setLoading(true);
-            
-            const user = AuthService.getUser();
-            console.log('Cargando datos para:', user); // Para debug
-            
-            if (!user) {
-                navigate('/login');
-                return;
-            }
-
-            // Obtener perfil del niño
-            const profileData = await getChildProfile();
-            
-            // Obtener estadísticas
-            const statsData = await getChildStats();
-            
-            // Obtener actividades
-            const activitiesData = await getChildActivities();
-
-            setChildData({
-                profile: profileData,
-                stats: statsData,
-                emotions: profileData?.emotionalProgress || {
-                    happy: 0,
-                    sad: 0,
-                    bored: 0,
-                    excited: 0
-                },
-                activities: activitiesData
-            });
-
-            // Cargar avatar si existe
-            if (profileData?.avatar) {
-                setAvatar(profileData.avatar);
-            }
-
-        } catch (error) {
-            console.error('Error loading child data:', error);
-            showNotification('Error al cargar los datos del perfil');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    // Manejar cambio de avatar
-    const handleAvatarChange = async (event) => {
-        const file = event.target.files[0];
-        
-        if (!file) return;
-
-        if (!file.type.startsWith('image/')) {
-            alert('Por favor, selecciona un archivo de imagen válido.');
-            return;
-        }
-        
-        if (file.size > 5 * 1024 * 1024) {
-            alert('La imagen es demasiado grande. Por favor, selecciona una imagen menor a 5MB.');
-            return;
-        }
-        
-        try {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                setAvatar(e.target.result);
-                showNotification('¡Avatar actualizado exitosamente!');
-            };
-            reader.readAsDataURL(file);
-            
-        } catch (error) {
-            console.error('Error updating avatar:', error);
-            alert('Error al actualizar el avatar. Por favor, intenta nuevamente.');
-        }
-    };
-
-    // Trigger para subir avatar
-    const triggerAvatarUpload = () => {
-        avatarInputRef.current?.click();
-    };
-
-    // Obtener clase del icono
-    const getIconClass = (type) => {
-        const classes = {
-            'drawing': 'drawing-activity',
-            'emotion': 'emotion-activity',
-            'audio': 'audio-activity',
-            'diary': 'diary-activity'
-        };
-        return classes[type] || '';
-    };
-
-    // Obtener icono de actividad
-    const getActivityIcon = (type) => {
-        const icons = {
-            'drawing': '🎨',
-            'emotion': '😊',
-            'audio': '🎤',
-            'diary': '📖'
-        };
-        return icons[type] || '📝';
-    };
-
-    // Calcular porcentajes de emociones
-    const calculateEmotionPercentages = () => {
-        const totalEmotions = Object.values(childData.emotions).reduce((a, b) => a + b, 0);
-        
-        if (totalEmotions === 0) {
-            return {
-                happy: 0,
-                sad: 0,
-                bored: 0,
-                excited: 0
-            };
-        }
-
-        return {
-            happy: Math.round((childData.emotions.happy / totalEmotions) * 100),
-            sad: Math.round((childData.emotions.sad / totalEmotions) * 100),
-            bored: Math.round((childData.emotions.bored / totalEmotions) * 100),
-            excited: Math.round((childData.emotions.excited / totalEmotions) * 100)
-        };
-    };
-
-    // Cargar datos al montar el componente
-    useEffect(() => {
-        loadChildData();
-    }, []);
-
-    const emotionPercentages = calculateEmotionPercentages();
-    const user = AuthService.getUser();
-
-    if (loading) {
-        return (
-            <div className="child-profile-container">
-                <div className="loading-container">
-                    <div className="loading-spinner"></div>
-                    <p>Cargando perfil...</p>
-                </div>
-            </div>
-        );
-    }
-
-    return (
-        <div className="child-profile-container">
-            {/* Burbujas flotantes */}
-            <div className="floating-bubbles">
-                <div className="bubble"></div>
-                <div className="bubble"></div>
-                <div className="bubble"></div>
-                <div className="bubble"></div>
-                <div className="bubble"></div>
-            </div>
-
-            {/* Header */}
-            <header className="child-header">
-                <div className="logo-text">SINTIENDO</div>
-                <Link to="/index-nino" className="btn-dashboard">Volver al Dashboard</Link>
-            </header>
-
-            {/* Contenido principal */}
-            <main className="child-content">
-                <div className="child-card">
-                    {/* Columna izquierda - Perfil */}
-                    <div className="profile-column">
-                        <div className="profile-header">
-                            <div className="avatar-container">
-                                <div className="avatar-wrapper">
-                                    {avatar ? (
-                                        <img 
-                                            src={avatar} 
-                                            alt="Avatar del niño" 
-                                            className="avatar-image"
-                                        />
-                                    ) : (
-                                        <div className="avatar-icon">👦</div>
-                                    )}
-                                </div>
-                                <div 
-                                    className="avatar-upload" 
-                                    onClick={triggerAvatarUpload}
-                                    title="Cambiar avatar"
-                                >
-                                    📷
-                                </div>
-                                <input
-                                    ref={avatarInputRef}
-                                    type="file"
-                                    className="avatar-upload-input"
-                                    accept="image/*"
-                                    onChange={handleAvatarChange}
-                                />
-                            </div>
-                            
-                            <h1 className="child-name">
-                                {childData.profile?.name || user?.name || user?.username || 'Usuario'}
-                            </h1>
-                            <div className="child-age">
-                                {childData.profile?.age ? `${childData.profile.age} años` : 'Edad no especificada'}
-                            </div>
-                            <div className="status-badge">
-                                <div className="status-dot"></div>
-                                Activo ahora
-                            </div>
-                        </div>
-
-                        {/* Estadísticas de actividades */}
-                        <div className="activities-stats">
-                            <h3 className="section-title">Estadísticas de Actividades</h3>
-                            <div className="stats-grid">
-                                <div className="stat-card drawings-stat">
-                                    <div className="stat-icon">🎨</div>
-                                    <div className="stat-number">{childData.stats.drawings}</div>
-                                    <div className="stat-label">Dibujos</div>
-                                </div>
-                                <div className="stat-card emotions-stat">
-                                    <div className="stat-icon">😊</div>
-                                    <div className="stat-number">{childData.stats.emotions}</div>
-                                    <div className="stat-label">Emociones</div>
-                                </div>
-                                <div className="stat-card audios-stat">
-                                    <div className="stat-icon">🎤</div>
-                                    <div className="stat-number">{childData.stats.audios}</div>
-                                    <div className="stat-label">Audios</div>
-                                </div>
-                                <div className="stat-card diaries-stat">
-                                    <div className="stat-icon">📖</div>
-                                    <div className="stat-number">{childData.stats.diaries}</div>
-                                    <div className="stat-label">Diarios</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Progreso emocional */}
-                        <div className="emotional-progress">
-                            <h3 className="section-title">Progreso Emocional</h3>
-                            <div className="progress-item">
-                                <div className="progress-header">
-                                    <div className="emotion-icon happy-icon">😊</div>
-                                    <div className="progress-label">
-                                        <span>Alegre</span>
-                                        <span>{emotionPercentages.happy}%</span>
-                                    </div>
-                                </div>
-                                <div className="progress-bar">
-                                    <div 
-                                        className="progress-fill happy-progress" 
-                                        style={{ width: `${emotionPercentages.happy}%` }}
-                                    ></div>
-                                </div>
-                            </div>
-                            <div className="progress-item">
-                                <div className="progress-header">
-                                    <div className="emotion-icon sad-icon">😢</div>
-                                    <div className="progress-label">
-                                        <span>Triste</span>
-                                        <span>{emotionPercentages.sad}%</span>
-                                    </div>
-                                </div>
-                                <div className="progress-bar">
-                                    <div 
-                                        className="progress-fill sad-progress" 
-                                        style={{ width: `${emotionPercentages.sad}%` }}
-                                    ></div>
-                                </div>
-                            </div>
-                            <div className="progress-item">
-                                <div className="progress-header">
-                                    <div className="emotion-icon bored-icon">😴</div>
-                                    <div className="progress-label">
-                                        <span>Aburrido</span>
-                                        <span>{emotionPercentages.bored}%</span>
-                                    </div>
-                                </div>
-                                <div className="progress-bar">
-                                    <div 
-                                        className="progress-fill bored-progress" 
-                                        style={{ width: `${emotionPercentages.bored}%` }}
-                                    ></div>
-                                </div>
-                            </div>
-                            <div className="progress-item">
-                                <div className="progress-header">
-                                    <div className="emotion-icon excited-icon">🎉</div>
-                                    <div className="progress-label">
-                                        <span>Emocionado</span>
-                                        <span>{emotionPercentages.excited}%</span>
-                                    </div>
-                                </div>
-                                <div className="progress-bar">
-                                    <div 
-                                        className="progress-fill excited-progress" 
-                                        style={{ width: `${emotionPercentages.excited}%` }}
-                                    ></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Columna derecha - Actividades recientes */}
-                    <div className="activities-column">
-                        <div className="activities-header">
-                            <h2>Actividades Recientes</h2>
-                            <div className="activities-subtitle">
-                                Últimas actividades realizadas
-                            </div>
-                        </div>
-
-                        <div className="recent-activities">
-                            {childData.activities.length === 0 ? (
-                                <div className="empty-activities">
-                                    Aún no hay actividades registradas. ¡Comienza a explorar las actividades!
-                                </div>
-                            ) : (
-                                childData.activities.map((activity, index) => (
-                                    <div key={activity.id || index} className="activity-card">
-                                        <div className="activity-header">
-                                            <div className={`activity-icon ${getIconClass(activity.type)}`}>
-                                                {getActivityIcon(activity.type)}
-                                            </div>
-                                            <div className="activity-info">
-                                                <div className="activity-title">{activity.title}</div>
-                                                <div className="activity-date">
-                                                    {new Date(activity.createdAt).toLocaleDateString('es-ES', {
-                                                        day: 'numeric',
-                                                        month: 'long',
-                                                        hour: '2-digit',
-                                                        minute: '2-digit'
-                                                    })}
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div className="activity-preview">{activity.description || activity.preview}</div>
-                                        <div className="activity-tags">
-                                            {activity.tags?.map((tag, tagIndex) => (
-                                                <span key={tagIndex} className="activity-tag">{tag}</span>
-                                            ))}
-                                            {activity.emotion && (
-                                                <span className="activity-tag">{activity.emotion}</span>
-                                            )}
-                                        </div>
-                                    </div>
-                                ))
-                            )}
-                        </div>
-                    </div>
-                </div>
-            </main>
-
-            {/* Notificación */}
-            <div className={`notification ${notification.show ? 'show' : ''}`}>
-                {notification.message}
-            </div>
+      {/* Header Elegante */}
+      <header className="profile-header">
+        <div className="header-content">
+          <button className="back-btn" onClick={handleBackToDashboard}>
+            <span className="back-arrow">←</span>
+            <span className="back-text">Volver</span>
+          </button>
+          
+          <h1 className="main-title">Mi Mundo Emocional</h1>
+          
+          <button className="logout-btn" onClick={handleLogout}>
+            <span className="logout-icon">🚪</span>
+            <span className="logout-text">Salir</span>
+          </button>
         </div>
-    );
+      </header>
+
+      {/* Contenido Principal */}
+      <main className="profile-main">
+        <div className="profile-layout">
+          {/* Columna Izquierda - Información Personal */}
+          <div className="left-column">
+            {/* Tarjeta de Perfil */}
+            <div className="profile-card">
+              <div className="profile-header-card">
+                <div className="avatar-section">
+                  <div className="avatar-frame">
+                    <img 
+                      src="https://images.pexels.com/photos/20881511/pexels-photo-20881511.jpeg" 
+                      alt="Avatar del niño" 
+                      className="profile-avatar"
+                      onError={(e) => {
+                        e.target.style.display = 'none';
+                        e.target.nextSibling.style.display = 'flex';
+                      }}
+                    />
+                    <div className="avatar-fallback">👦</div>
+                  </div>
+                  <div className="profile-badge">
+                    <span className="badge-icon">🌟</span>
+                    {profileData.level}
+                  </div>
+                </div>
+                
+                <div className="profile-info">
+                  <h1 className="profile-name">{profileData.name}</h1>
+                  <p className="profile-email">{currentUser.email}</p>
+                  <div className="member-since">
+                    <span className="member-icon">📅</span>
+                    Miembro desde {profileData.memberSince}
+                  </div>
+                </div>
+              </div>
+
+              {/* Información Detallada */}
+              <div className="detailed-info">
+                <div className="info-item">
+                  <div className="info-icon">🎂</div>
+                  <div className="info-content">
+                    <span className="info-label">Edad</span>
+                    <span className="info-value">{profileData.age}</span>
+                  </div>
+                </div>
+                
+                <div className="info-item">
+                  <div className="info-icon">😊</div>
+                  <div className="info-content">
+                    <span className="info-label">Estado de Ánimo</span>
+                    <span className="info-value">{profileData.mood}</span>
+                  </div>
+                </div>
+                
+                <div className="info-item">
+                  <div className="info-icon">🎨</div>
+                  <div className="info-content">
+                    <span className="info-label">Color Favorito</span>
+                    <div className="color-display">
+                      <div 
+                        className="color-sample" 
+                        style={{ backgroundColor: profileData.favoriteColor }}
+                      ></div>
+                      <span className="color-name">{profileData.favoriteColor}</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="info-item">
+                  <div className="info-icon">⭐</div>
+                  <div className="info-content">
+                    <span className="info-label">Actividad Favorita</span>
+                    <span className="info-value">{profileData.favoriteActivity}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Tarjeta de Estadísticas Rápidas */}
+            <div className="stats-card">
+              <h2 className="card-title">Mi Progreso</h2>
+              <div className="stats-grid">
+                <div className="stat-item">
+                  <div className="stat-icon">🎯</div>
+                  <div className="stat-data">
+                    <div className="stat-number">{stats.activitiesCompleted}</div>
+                    <div className="stat-label">Actividades</div>
+                  </div>
+                </div>
+                
+                <div className="stat-item">
+                  <div className="stat-icon">🔥</div>
+                  <div className="stat-data">
+                    <div className="stat-number">{stats.streakDays}</div>
+                    <div className="stat-label">Días seguidos</div>
+                  </div>
+                </div>
+                
+                <div className="stat-item">
+                  <div className="stat-icon">🏆</div>
+                  <div className="stat-data">
+                    <div className="stat-number">{stats.achievements}</div>
+                    <div className="stat-label">Logros</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Columna Derecha - Logros y Actividades */}
+          <div className="right-column">
+            {/* Tarjeta de Logros */}
+            <div className="achievements-card">
+              <div className="card-header">
+                <h2 className="card-title">Mis Logros</h2>
+                <div className="achievements-count">
+                  {achievements.filter(a => a.unlocked).length}/{achievements.length}
+                </div>
+              </div>
+              
+              <div className="achievements-grid">
+                {achievements.map(achievement => (
+                  <div 
+                    key={achievement.id} 
+                    className={`achievement-item ${achievement.unlocked ? 'unlocked' : 'locked'}`}
+                  >
+                    <div className="achievement-icon">
+                      {achievement.icon}
+                    </div>
+                    <div className="achievement-info">
+                      <h4 className="achievement-name">{achievement.name}</h4>
+                      <p className="achievement-desc">{achievement.description}</p>
+                    </div>
+                    <div className="achievement-status">
+                      {achievement.unlocked ? '✅' : '🔒'}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Tarjeta de Actividades Recientes */}
+            <div className="activities-card">
+              <h2 className="card-title">Mis Creaciones</h2>
+              <div className="creations-grid">
+                <div className="creation-item">
+                  <div className="creation-icon">🎨</div>
+                  <div className="creation-info">
+                    <h4>Dibujos Mágicos</h4>
+                    <p>{stats.drawingsCreated} creaciones</p>
+                  </div>
+                  <div className="creation-badge">+{stats.drawingsCreated}</div>
+                </div>
+                
+                <div className="creation-item">
+                  <div className="creation-icon">📖</div>
+                  <div className="creation-info">
+                    <h4>Diario del Corazón</h4>
+                    <p>{stats.journalEntries} entradas</p>
+                  </div>
+                  <div className="creation-badge">+{stats.journalEntries}</div>
+                </div>
+                
+                <div className="creation-item">
+                  <div className="creation-icon">🎤</div>
+                  <div className="creation-info">
+                    <h4>Audios Emocionales</h4>
+                    <p>{stats.audioRecordings} grabaciones</p>
+                  </div>
+                  <div className="creation-badge">+{stats.audioRecordings}</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Tarjeta de Insignias Especiales */}
+            <div className="badges-card">
+              <h2 className="card-title">Insignias Especiales</h2>
+              <div className="special-badges">
+                <div className="special-badge gold">
+                  <span className="badge-icon">👑</span>
+                  <span className="badge-name">Rey de la Creatividad</span>
+                </div>
+                <div className="special-badge silver">
+                  <span className="badge-icon">⚡</span>
+                  <span className="badge-name">Rayo de Alegría</span>
+                </div>
+                <div className="special-badge bronze">
+                  <span className="badge-icon">💎</span>
+                  <span className="badge-name">Explorador Valiente</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      {/* Footer Decorativo */}
+      <footer className="profile-footer">
+        <div className="footer-content">
+          <p>✨ Sigue explorando tu mundo emocional ✨</p>
+          <div className="footer-emojis">
+            <span>😊</span>
+            <span>🎨</span>
+            <span>🌟</span>
+            <span>📖</span>
+            <span>🎤</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
 };
 
 export default NinoProfile;

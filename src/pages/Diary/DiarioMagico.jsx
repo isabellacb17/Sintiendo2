@@ -316,8 +316,8 @@ const DiarioMagico = () => {
       <footer className="diario-footer">
         <div className="footer-content">
           <div className="footer-brand">
-            <div className="footer-logo">📖 Diario Mágico de Emociones</div>
-            <p>Donde tus sentimientos se convierten en palabras mágicas</p>
+           
+            
           </div>
           <div className="footer-tips">
             <span className="tip-emoji">💫</span>

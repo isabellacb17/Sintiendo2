@@ -1,109 +1,171 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import './Register.css';
-import AuthService from "../../services/AuthService";
-import RegistroImage from '../../assets/Registro.jpeg';
 
-
-function Register() {
+const Register = () => {
   const [formData, setFormData] = useState({
-    nombre: '',
+    role: 'adulto',
+    username: '',
     email: '',
     password: '',
     confirmPassword: '',
-    tipoUsuario: 'nino_adolescente',  // ← CAMBIO NECESARIO
-    aceptoTerminos: false
+    acceptTerms: false
   });
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
 
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setFormData(prevState => ({
-      ...prevState,
-      [name]: type === 'checkbox' ? checked : value
+  const setRole = (role) => {
+    setFormData(prev => ({ ...prev, role }));
+  };
+
+  const onInputChangeSimple = (field, event) => {
+    setFormData(prev => ({
+      ...prev,
+      [field]: event.target.value
+    }));
+    // Limpiar error cuando el usuario empiece a escribir
+    if (error) setError('');
+  };
+
+  const onCheckboxChange = (event) => {
+    setFormData(prev => ({
+      ...prev,
+      acceptTerms: event.target.checked
     }));
   };
 
-  const handleSubmit = async (e) => {
-  e.preventDefault();
-
-  // Validación de front
-  if (formData.password !== formData.confirmPassword) {
-    alert("Las contraseñas no coinciden");
-    return;
-  }
-
-  const payload = {
-    username: formData.nombre,
-    email: formData.email,
-    password: formData.password,
-    role: formData.tipoUsuario
+  const onImageError = (event) => {
+    event.target.src = 'https://images.pexels.com/photos/3661356/pexels-photo-3661356.jpeg';
   };
 
-  try {
-    const resp = await AuthService.registerUser(payload);
+  // Función para obtener usuarios del localStorage
+  const getUsersFromStorage = () => {
+    try {
+      const users = localStorage.getItem('registeredUsers');
+      return users ? JSON.parse(users) : [];
+    } catch (error) {
+      console.error('Error al obtener usuarios:', error);
+      return [];
+    }
+  };
 
-    // Si el backend devuelve error controlado
-    if (!resp.ok) {
-      // Intentamos extraer un mensaje legible en varios formatos posibles
-      let pretty = "Error desconocido";
-      // 1) resp.errors (puede contener el body completo)
-      const source = resp.errors ?? resp.data ?? resp;
-
-      // 2) Si viene body.detail y es objeto {status, message, detail}
-      const detail = source?.detail ?? source?.message ?? resp.message;
-      if (typeof detail === "string") {
-        pretty = detail;
-      } else if (typeof detail === "object" && detail !== null) {
-        // Priorizar campos comunes
-        pretty = detail.message || detail.detail || JSON.stringify(detail);
-      } else if (typeof source === "string") {
-        pretty = source;
-      } else {
-        // fallback seguro
-        try {
-          pretty = JSON.stringify(source);
-        } catch (err) {
-          pretty = String(source);
-        }
+  // Función para guardar usuarios en el localStorage
+  const saveUserToStorage = (user) => {
+    try {
+      const users = getUsersFromStorage();
+      
+      // Verificar si el usuario ya existe
+      const userExists = users.some(u => u.email === user.email);
+      if (userExists) {
+        throw new Error('Ya existe un usuario con este correo electrónico');
       }
 
-      alert(`Error (${resp.status ?? ""}): ${pretty}`);
-      return;
+      // Agregar nuevo usuario
+      users.push(user);
+      localStorage.setItem('registeredUsers', JSON.stringify(users));
+      return true;
+    } catch (error) {
+      console.error('Error al guardar usuario:', error);
+      throw error;
     }
+  };
 
-    // Si todo ok
-    AuthService.setToken(resp.data.access_token);
-    alert("Usuario registrado con éxito");
-    window.location.href = "/login";
+  // Función para validar el formulario
+  const validateForm = () => {
+    if (!formData.username.trim()) {
+      return 'El nombre completo es obligatorio';
+    }
+    
+    if (!formData.email.trim()) {
+      return 'El correo electrónico es obligatorio';
+    }
+    
+    // Validación simple de email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formData.email)) {
+      return 'Por favor ingresa un correo electrónico válido';
+    }
+    
+    if (!formData.password) {
+      return 'La contraseña es obligatoria';
+    }
+    
+    if (formData.password.length < 6) {
+      return 'La contraseña debe tener al menos 6 caracteres';
+    }
+    
+    if (formData.password !== formData.confirmPassword) {
+      return 'Las contraseñas no coinciden';
+    }
+    
+    if (!formData.acceptTerms) {
+      return 'Debes aceptar los términos y condiciones';
+    }
+    
+    return null;
+  };
 
-  } catch (error) {
-    // ERRORES NO CONTROLADOS: fallo de red, 500, backend caído, bug en servicio, etc.
-    console.error("Registro error inesperado:", error);
+  const onSubmit = async (event) => {
+    event.preventDefault();
+    setIsLoading(true);
+    setError('');
 
-    // Si axios lanzó y trae response, tratemos de leerlo
-    const axiosResp = error?.response?.data;
-    if (axiosResp) {
-      let pretty = axiosResp.detail ?? axiosResp.message ?? axiosResp;
-      if (typeof pretty === "object") {
-        pretty = pretty.message || pretty.detail || JSON.stringify(pretty);
+    try {
+      // Validar formulario
+      const validationError = validateForm();
+      if (validationError) {
+        setError(validationError);
+        setIsLoading(false);
+        return;
       }
-      alert(`Error inesperado: ${pretty}`);
-      return;
-    }
 
-    // fallback genérico
-    alert("Ocurrió un error inesperado. Intenta nuevamente más tarde.");
-  }
-};
+      // Simular registro
+      await new Promise(resolve => setTimeout(resolve, 1000));
+
+      // Crear objeto de usuario
+      const user = {
+        id: Date.now().toString(),
+        role: formData.role,
+        username: formData.username.trim(),
+        email: formData.email.toLowerCase().trim(),
+        password: formData.password,
+        createdAt: new Date().toISOString(),
+        isActive: true
+      };
+
+      // Guardar usuario en localStorage
+      saveUserToStorage(user);
+
+      console.log('Usuario registrado exitosamente:', {
+        ...user,
+        password: '***'
+      });
+
+      // Mostrar mensaje de éxito y redirigir al login
+      alert('¡Cuenta creada exitosamente! Por favor inicia sesión.');
+      
+      // Redirigir a la página de login
+      navigate('/login');
+
+    } catch (error) {
+      console.error('Error en registro:', error);
+      setError(error.message || 'Error al registrar el usuario. Inténtalo de nuevo.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="register-container">
+      {/* Fondo decorativo */}
       <div className="background-decoration">
         <div className="decoration-circle circle-1"></div>
         <div className="decoration-circle circle-2"></div>
         <div className="decoration-circle circle-3"></div>
       </div>
 
+      {/* Header */}
       <header className="register-header">
         <div className="logo-container">
           <Link to="/" className="logo-link">
@@ -120,21 +182,25 @@ function Register() {
       </header>
 
       <div className="register-content">
+        {/* Tarjeta principal */}
         <div className="register-card">
+          {/* Columna de imagen */}
           <div className="image-column">
             <div className="image-wrapper">
               <img 
-                src={RegistroImage} 
+                src="../assets/Registro.jpeg" 
                 alt="Familia compartiendo momentos emocionales" 
                 className="register-image"
-                onError={(e) => {
-                  e.target.src = 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80';
-                }}
+                onError={onImageError}
               />
               <div className="image-gradient-overlay"></div>
               <div className="image-content">
-                <div className="welcome-badge">Bienvenido</div>
-                <h2 className="image-title">Comienza Tu Viaje Emocional</h2>
+                <div className="welcome-badge">
+                  Bienvenido
+                </div>
+                <h2 className="image-title">
+                  Comienza Tu Viaje Emocional
+                </h2>
                 <p className="image-subtitle">
                   Donde cada sentimiento encuentra su voz y cada emoción su camino
                 </p>
@@ -156,6 +222,7 @@ function Register() {
             </div>
           </div>
 
+          {/* Columna del formulario */}
           <div className="form-column">
             <div className="form-wrapper">
               <div className="form-header">
@@ -163,19 +230,59 @@ function Register() {
                 <p>Únete a nuestra comunidad emocional</p>
               </div>
 
-              <form onSubmit={handleSubmit} className="register-form">
+              {/* Mostrar error */}
+              {error && (
+                <div className="error-message" style={{
+                  background: '#FEE2E2',
+                  color: '#DC2626',
+                  padding: '0.75rem',
+                  borderRadius: '8px',
+                  marginBottom: '1rem',
+                  fontSize: '0.9rem',
+                  textAlign: 'center',
+                  border: '1px solid #FECACA'
+                }}>
+                  {error}
+                </div>
+              )}
+
+              <form onSubmit={onSubmit} className="register-form">
+                {/* Selector de Tipo de Usuario */}
+                <div className="form-group">
+                  <label className="select-label">Tipo de Usuario</label>
+                  <div className="user-type-selector">
+                    <button
+                      type="button"
+                      className={`user-type-btn ${formData.role === 'adulto' ? 'active' : ''}`}
+                      onClick={() => setRole('adulto')}
+                    >
+                      <span className="user-icon">👨‍💼</span>
+                      <span>Adulto</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`user-type-btn ${formData.role === 'niño' ? 'active' : ''}`}
+                      onClick={() => setRole('niño')}
+                    >
+                      <span className="user-icon">🧒</span>
+                      <span>Niño/Adolescente</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Campos del formulario */}
                 <div className="form-group">
                   <div className="input-container">
                     <input
                       type="text"
-                      id="nombre"
-                      name="nombre"
-                      value={formData.nombre}
-                      onChange={handleChange}
+                      id="username"
+                      name="username"
+                      value={formData.username}
+                      onChange={(e) => onInputChangeSimple('username', e)}
                       placeholder=" "
                       required
                     />
-                    <label htmlFor="nombre" className="floating-label">
+                    <label htmlFor="username" className="floating-label">
                       Nombre Completo
                     </label>
                     <span className="input-icon">👤</span>
@@ -189,7 +296,7 @@ function Register() {
                       id="email"
                       name="email"
                       value={formData.email}
-                      onChange={handleChange}
+                      onChange={(e) => onInputChangeSimple('email', e)}
                       placeholder=" "
                       required
                     />
@@ -208,9 +315,10 @@ function Register() {
                         id="password"
                         name="password"
                         value={formData.password}
-                        onChange={handleChange}
+                        onChange={(e) => onInputChangeSimple('password', e)}
                         placeholder=" "
                         required
+                        minLength="6"
                       />
                       <label htmlFor="password" className="floating-label">
                         Contraseña
@@ -225,9 +333,10 @@ function Register() {
                         id="confirmPassword"
                         name="confirmPassword"
                         value={formData.confirmPassword}
-                        onChange={handleChange}
+                        onChange={(e) => onInputChangeSimple('confirmPassword', e)}
                         placeholder=" "
                         required
+                        minLength="6"
                       />
                       <label htmlFor="confirmPassword" className="floating-label">
                         Confirmar
@@ -237,36 +346,15 @@ function Register() {
                   </div>
                 </div>
 
-                <div className="form-group">
-                  <label className="select-label">Tipo de Usuario</label>
-                  <div className="user-type-selector">
-                    <button
-                      type="button"
-                      className={`user-type-btn ${formData.tipoUsuario === 'nino_adolescente' ? 'active' : ''}`}
-                      onClick={() => setFormData({...formData, tipoUsuario: 'nino_adolescente'})}
-                    >
-                      <span className="user-icon">🧒</span>
-                      <span>Niño/Adolescente</span>
-                    </button>
-                    <button
-                      type="button"
-                      className={`user-type-btn ${formData.tipoUsuario === 'adulto' ? 'active' : ''}`}
-                      onClick={() => setFormData({...formData, tipoUsuario: 'adulto'})}
-                    >
-                      <span className="user-icon">👨‍💼</span>
-                      <span>Adulto</span>
-                    </button>
-                  </div>
-                </div>
-
+                {/* Checkbox de términos */}
                 <div className="form-group checkbox-group">
                   <label className="checkbox-container">
                     <input
                       type="checkbox"
-                      id="aceptoTerminos"
-                      name="aceptoTerminos"
-                      checked={formData.aceptoTerminos}
-                      onChange={handleChange}
+                      id="acceptTerms"
+                      name="acceptTerms"
+                      checked={formData.acceptTerms}
+                      onChange={onCheckboxChange}
                       required
                     />
                     <span className="checkmark"></span>
@@ -276,8 +364,15 @@ function Register() {
                   </label>
                 </div>
 
-                <button type="submit" className="submit-button">
-                  <span className="btn-text">Crear Cuenta</span>
+                {/* Botón de enviar */}
+                <button 
+                  type="submit" 
+                  className="submit-button" 
+                  disabled={isLoading}
+                >
+                  <span className="btn-text">
+                    {isLoading ? 'Creando cuenta...' : 'Crear Cuenta'}
+                  </span>
                   <span className="btn-icon">🚀</span>
                 </button>
 
@@ -293,6 +388,6 @@ function Register() {
       </div>
     </div>
   );
-}
+};
 
 export default Register;
